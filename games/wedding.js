@@ -1,8 +1,9 @@
 // Wedding hide-and-seek — a small blocky (voxel-style) 3D game.
 // All textures are generated in code; no external assets.
-import * as THREE from "./lib/three.module.min.js?v=202611281723";
-import { buildCity } from "./city.js?v=202611281723";
-import { TUNES, nf, wavBlob, LOOP_SECONDS } from "./klezmer.js?v=202611281723";
+import * as THREE from "./lib/three.module.min.js?v=202611281741";
+import { makeAmbience } from "./ambience.js?v=202611281741";
+import { buildCity } from "./city.js?v=202611281741";
+import { TUNES, nf, wavBlob, LOOP_SECONDS } from "./klezmer.js?v=202611281741";
 
 // ------------------------------------------------------------------ i18n
 const STR = {
@@ -12,16 +13,15 @@ const STR = {
     choose: "בחרו דמות", bride: "כלה", groom: "חתן",
     storyB: "בחרת להיות הכלה. החתן התחבא איפשהו בגן – מצאי אותו!", storyG: "בחרת להיות החתן. הכלה התחבאה איפשהו בגן – מצא אותה!",
     easy: "קל", easyD: "מחליף/ה מקום מדי פעם בהליכה איטית, עם מד חם־קר", hard: "קשה", hardD: "זז/ה הרבה ובורח/ת כשמתקרבים, בלי רמזים",
-    start: "התחילו!", ctrlD: "WASD / חיצים – הליכה · עכבר – הסתכלות (לחצו על המסך) · Shift – ריצה",
-    ctrlM: "ג׳ויסטיק בצד – הליכה · גרירה בצד השני – הסתכלות",
+    start: "התחילו!",
     hints: ["קפוא", "קר", "פושר", "חם", "רותח!"], movedG: "שמעת צחקוק… החתן מתגנב למקום אחר!", movedB: "שמעת צחקוק… הכלה מתגנבת למקום אחר!",
     win: "מזל טוב!", foundG: "מצאת את החתן תוך {t} שניות", foundB: "מצאת את הכלה תוך {t} שניות",
     best: "השיא שלך: {t} שנ׳", newBest: "שיא חדש!", again: "שחקו שוב", back: "חזרה לחיפוש",
     procession: "ההורים של שני הצדדים מלווים את החתן והכלה אל החופה", skip: "לחיצה לדילוג",
     rabbi: "רב", storyR: "אתה הרב! החתן והכלה התחבאו שניהם בגן, והחופה מתעכבת. מצא את שניהם – כל מי שתמצא ימתין לך ליד החופה.", foundOneG: "מצאת את החתן! הוא ממתין ליד החופה. עכשיו מצא את הכלה", foundOneB: "מצאת את הכלה! היא ממתינה ליד החופה. עכשיו מצא את החתן", foundBoth: "מצאת את החתן והכלה תוך {t} שניות", tipR: "טיפ: חפשו מאחורי העוגה, העצים והבמה, ובין האורחים. במצב קל, המד מראה כמה חם ביחס למי שעוד מתחבא", subR: "או היו הרב, ומצאו את שניהם!",
-    cityHi: "ברוכים הבאים לעיר – ניו יורק, 1910",
     viewThird: "מצלמה: מאחור", viewFirst: "מצלמה: עיניים",
     boardShip: "עלו לספינה", boardTitanic: "עלו לטיטאניק", boardCart: "עלו לכרכרה", boardTram: "עלו לחשמלית", leave: "רדו", sailHelp: "W/S – מהירות · A/D – הגה · E – לרדת ליד רציף", sailHelpTouch: "הג׳ויסטיק: קדימה – מהירות, הצידה – הגה", rideHelp: "הכרכרה יוצאת לסיבוב בעיר. אפשר לרדת בכל רגע", cantLeave: "התקרבו לרציף או למזח כדי לרדת",
+    subCity: "בזמן החיפוש אפשר לצאת משער הגן ולגלות את ניו יורק של 1910.", cityHi: "ניו יורק, 1910. בזמן החיפוש יצאת משער הגן, וכאן מתחילה עיר שלמה. המוזיקה של החתונה נשארת מאחור.", storyBack: "חזרה לגן. הכליזמרים עדיין מנגנים, והחיפוש ממשיך!", storyMarket: "שוק הרוכלים: ריח של מלפפונים חמוצים ולחם טרי, ומישהו מכריז על מחירים ביידיש.", storySyn: "בית הכנסת שקט. מול ארון הקודש דולק הנר התמיד, ושני מתפללים מתנועעים מעל הסידור.", storyChurch: "פעמוני הכנסייה מצלצלים מעל הרחוב. בעיר הזאת גרים מהגרים מכל העולם.", storyHarbour: "בנמל פורקים מטען מאירופה. רבים מאורחי החתונה הגיעו לכאן באוניות כאלה.", storyShip: "הספינה יוצאת מהרציף. מהמים רואים את כל העיר – אבל החופה מחכה.", storyTitanic: "על סיפון הטיטאניק. רק אל תתקרבו לקרחונים…", storyCarriage: "הכרכרה יוצאת לסיבוב. מהמושב רואים את כל השכונה, אבל בגן מחכה חתונה.", ctrlD: "WASD – הליכה / היגוי · עכבר או חצים – כיוון מבט · Shift – ריצה · E – עלייה וירידה · V – מצלמה", ctrlM: "ג׳ויסטיק שמאלי – הליכה והיגוי · ג׳ויסטיק ימני – כיוון מבט",
     home: "חזרה לאתר", fledG: "החתן ברח ממך!", fledB: "הכלה ברחה ממך!", music: "מוזיקה", musicNote: "מוזיקה: לחנים מקוריים בסגנון כליזמר (פריילעכס ובולגר)", rabbiHint: "הרב: „נדמה לי שראיתי {who} ליד {place}…”", whoG: "את החתן", whoB: "את הכלה", sound: "צלילים", menu: "תפריט", tip: "טיפ: לכו אל הרב שמתחת לחופה והוא ייתן לכם רמז. חפשו גם מאחורי העוגה, העצים והבמה, ובין האורחים",
   },
   en: {
@@ -30,16 +30,15 @@ const STR = {
     choose: "Choose your character", bride: "Bride", groom: "Groom",
     storyB: "You're the bride. The groom is hiding somewhere in the garden — find him!", storyG: "You're the groom. The bride is hiding somewhere in the garden — find her!",
     easy: "Easy", easyD: "Sneaks to a new spot now and then, slowly, with a hot/cold meter", hard: "Hard", hardD: "Moves often and runs away when you get close, no hints",
-    start: "Start!", ctrlD: "WASD / arrows — walk · mouse — look (click the scene) · Shift — run",
-    ctrlM: "Joystick — walk · drag on the other side — look",
+    start: "Start!",
     hints: ["Freezing", "Cold", "Warm", "Hot", "Burning!"], movedG: "You heard a giggle… the groom is sneaking to a new spot!", movedB: "You heard a giggle… the bride is sneaking to a new spot!",
     win: "Mazel Tov!", foundG: "You found the groom in {t} seconds", foundB: "You found the bride in {t} seconds",
     best: "Your best: {t}s", newBest: "New record!", again: "Play again", back: "Back to search",
     procession: "Both sets of parents walk the groom and the bride to the chuppah", skip: "Tap to skip",
     rabbi: "Rabbi", storyR: "You're the rabbi! The bride and groom are both hiding in the garden and the ceremony is running late. Find them both — each one you find will wait for you by the chuppah.", foundOneG: "You found the groom! He's waiting by the chuppah. Now find the bride", foundOneB: "You found the bride! She's waiting by the chuppah. Now find the groom", foundBoth: "You found the bride and the groom in {t} seconds", tipR: "Tip: look behind the cake, the trees and the stage, and among the guests. On Easy, the meter shows how close you are to whoever is still hiding", subR: "Or be the rabbi and find them both!",
-    cityHi: "Welcome to the city — New York, 1910",
     viewThird: "View: behind", viewFirst: "View: eyes",
     boardShip: "Board the ship", boardTitanic: "Board the Titanic", boardCart: "Ride the carriage", boardTram: "Ride the streetcar", leave: "Get off", sailHelp: "W/S – speed · A/D – steer · E – get off by a quay", sailHelpTouch: "Joystick: forward for speed, sideways to steer", rideHelp: "The carriage takes you round the city. Get off any time", cantLeave: "Come alongside a quay or pier to get off",
+    subCity: "While you search, you can walk out of the garden gate and discover New York in 1910.", cityHi: "New York, 1910. Searching, you've stepped out of the garden gate into a whole city. The wedding music fades behind you.", storyBack: "Back in the garden. The klezmorim are still playing — the search goes on!", storyMarket: "The pushcart market: pickles and fresh bread, and someone calling out prices in Yiddish.", storySyn: "The synagogue is quiet. The eternal light glows before the Holy Ark, and two men sway over their prayer books.", storyChurch: "Church bells ring over the street. People from all over the world live in this city.", storyHarbour: "At the harbour they're unloading cargo from Europe. Many of the wedding guests came here on ships like these.", storyShip: "The ship pulls away from the quay. From the water you can see the whole city — but the chuppah is waiting.", storyTitanic: "On the deck of the Titanic. Just keep away from icebergs…", storyCarriage: "Off for a ride. From the seat you see the whole neighbourhood — but a wedding is waiting in the garden.", ctrlD: "WASD — walk / steer · mouse or arrows — look around · Shift — run · E — get on and off · V — camera", ctrlM: "Left joystick — walk and steer · right joystick — look around",
     home: "Back to the site", fledG: "The groom ran away!", fledB: "The bride ran away!", music: "Music", musicNote: "Music: original klezmer-style tunes (a freylekhs and a bulgar)", rabbiHint: "Rabbi: “I think I saw {who} near {place}…”", whoG: "the groom", whoB: "the bride", sound: "Sound", menu: "Menu", tip: "Tip: walk up to the rabbi under the chuppah for a hint. Also look behind the cake, the trees, the stage and among the guests",
   },
   yi: {
@@ -48,16 +47,15 @@ const STR = {
     choose: "קלײַבט אויס אַ פֿיגור", bride: "כּלה", groom: "חתן",
     storyB: "דו ביסט די כּלה. דער חתן האָט זיך באַהאַלטן ערגעץ אין גאָרטן – געפֿין אים!", storyG: "דו ביסט דער חתן. די כּלה האָט זיך באַהאַלטן ערגעץ אין גאָרטן – געפֿין זי!",
     easy: "גרינג", easyD: "גנבֿעט זיך פֿון צײַט צו צײַט צו אַן אַנדער אָרט, פּאַמעלעך, מיט אַ הייס־קאַלט מעסטער", hard: "שווער", hardD: "באַוועגט זיך אָפֿט און אַנטלויפֿט ווען מע קומט נאָענט, אָן אָנווײַזונגען",
-    start: "הייבט אָן!", ctrlD: "WASD / פֿײַלן – גיין · מויז – קוקן (קליקט אויפֿן בילד) · Shift – לויפֿן",
-    ctrlM: "דזשויסטיק – גיין · שלעפּן אויף דער אַנדערער זײַט – קוקן",
+    start: "הייבט אָן!",
     hints: ["פֿאַרפֿרוירן", "קאַלט", "וואַרעם", "הייס", "ברענט!"], movedG: "מע האָט געהערט אַ כיכיקען… דער חתן גנבֿעט זיך צו אַן אַנדער אָרט!", movedB: "מע האָט געהערט אַ כיכיקען… די כּלה גנבֿעט זיך צו אַן אַנדער אָרט!",
     win: "מזל־טובֿ!", foundG: "דו האָסט געפֿונען דעם חתן אין {t} סעקונדעס", foundB: "דו האָסט געפֿונען די כּלה אין {t} סעקונדעס",
     best: "דײַן רעקאָרד: {t} סעק׳", newBest: "אַ נײַער רעקאָרד!", again: "נאָך אַ מאָל", back: "צוריק צום זוכן",
     procession: "די עלטערן פֿון ביידע צדדים פֿירן דעם חתן און די כּלה צו דער חופּה", skip: "דריקט צו איבערשפּרינגען",
     rabbi: "רבֿ", storyR: "דו ביסט דער רבֿ! דער חתן און די כּלה האָבן זיך ביידע באַהאַלטן אינעם גאָרטן, און די חופּה פֿאַרשפּעטיקט זיך. געפֿין זיי ביידע – ווער דו געפֿינסט וועט וואַרטן בײַ דער חופּה.", foundOneG: "דו האָסט געפֿונען דעם חתן! ער וואַרט בײַ דער חופּה. איצט געפֿין די כּלה", foundOneB: "דו האָסט געפֿונען די כּלה! זי וואַרט בײַ דער חופּה. איצט געפֿין דעם חתן", foundBoth: "דו האָסט געפֿונען דעם חתן און די כּלה אין {t} סעקונדעס", tipR: "עצה: זוכט הינטערן טאָרט, די ביימער און די בינע, און צווישן די געסט", subR: "אָדער זײַט דער רבֿ און געפֿינט זיי ביידע!",
-    cityHi: "ברוך־הבא אין שטאָט – ניו־יאָרק, 1910",
     viewThird: "קוק: פֿון הינטן", viewFirst: "קוק: אויגן",
     boardShip: "אַרויף אויף דער שיף", boardTitanic: "אַרויף אויף דער טיטאַניק", boardCart: "פֿאָרט מיט דער קאַרעטע", boardTram: "פֿאָרט מיטן טראַמווײַ", leave: "אַראָפּ", sailHelp: "W/S – גיכקייט · A/D – רודער · E – אַראָפּ לעבן ברעג", sailHelpTouch: "דזשויסטיק: פֿאָרויס – גיכקייט, אין דער זײַט – רודער", rideHelp: "די קאַרעטע פֿירט אײַך אַרום דער שטאָט. מע קען אַראָפּ ווען מע וויל", cantLeave: "קומט צו צום ברעג אָדער צום פּיר כּדי אַראָפּצוגיין",
+    subCity: "בעת דעם זוכן קען מען אַרויסגיין דורכן טויער און אַנטדעקן ניו־יאָרק פֿון 1910.", cityHi: "ניו־יאָרק, 1910. זוכנדיק ביסטו אַרויס דורכן טויער פֿונעם גאָרטן אין אַ גאַנצער שטאָט. די חתונה־מוזיק בלײַבט הינטן.", storyBack: "צוריק אינעם גאָרטן. די כּלי־זמרים שפּילן נאָך – דאָס זוכן גייט ווײַטער!", storyMarket: "דער פּושקאַרט־מאַרק: זויערע אוגערקעס און פֿרישע ברויט, און עמעצער שרײַט פּרײַזן אויף ייִדיש.", storySyn: "אין שול איז שטיל. פֿאַרן אָרון־קודש ברענט דער נר־תּמיד, און צוויי ייִדן שאָקלען זיך איבער די סידורים.", storyChurch: "די קירכן־גלעקער קלינגען איבער דער גאַס. אין דער שטאָט וווינען אימיגראַנטן פֿון דער גאַנצער וועלט.", storyHarbour: "אינעם האַוון לאָדט מען אויס סחורה פֿון אייראָפּע. אַ סך פֿון די חתונה־געסט זענען אָנגעקומען אויף אַזעלכע שיפֿן.", storyShip: "די שיף גייט אַוועק פֿונעם ברעג. פֿונעם וואַסער זעט מען די גאַנצע שטאָט – אָבער די חופּה וואַרט.", storyTitanic: "אויפֿן דעק פֿון דער טיטאַניק. נאָר האַלט זיך ווײַט פֿון אײַזבאַרגן…", storyCarriage: "די קאַרעטע פֿאָרט אַרום. פֿונעם זיץ זעט מען די גאַנצע געגנט – אָבער אין גאָרטן וואַרט אַ חתונה.", ctrlD: "WASD – גיין / רודערן · מויז אָדער פֿײַלן – קוקן · Shift – לויפֿן · E – אַרויף און אַראָפּ · V – קאַמערע", ctrlM: "לינקער דזשויסטיק – גיין און רודערן · רעכטער דזשויסטיק – קוקן",
     home: "צוריק צום וועבזײַטל", fledG: "דער חתן איז אַנטלאָפֿן!", fledB: "די כּלה איז אַנטלאָפֿן!", music: "מוזיק", musicNote: "מוזיק: אָריגינעלע ניגונים אין קלעזמער־סטיל (אַ פֿריילעכס און אַ בולגאַר)", rabbiHint: "דער רבֿ: „מיר דאַכט זיך, אַז איך האָב געזען {who} לעבן {place}…“", whoG: "דעם חתן", whoB: "די כּלה", sound: "קלאַנגען", menu: "מעניו", tip: "עצה: גייט צום רבֿ אונטער דער חופּה, ער וועט אײַך געבן אַ רמז. קוקט אויך הינטער דעם טאָרט, די ביימער, די בינע און צווישן די געסט",
   },
   fr: {
@@ -66,16 +64,15 @@ const STR = {
     choose: "Choisissez votre personnage", bride: "Mariée", groom: "Marié",
     storyB: "Vous êtes la mariée. Le marié se cache quelque part dans le jardin — trouvez-le !", storyG: "Vous êtes le marié. La mariée se cache quelque part dans le jardin — trouvez-la !",
     easy: "Facile", easyD: "Change de cachette de temps en temps, lentement, avec un indicateur chaud/froid", hard: "Difficile", hardD: "Bouge souvent et s'enfuit quand vous approchez, sans indices",
-    start: "C'est parti !", ctrlD: "ZQSD / WASD / flèches — marcher · souris — regarder (cliquez sur la scène) · Maj — courir",
-    ctrlM: "Joystick — marcher · glisser de l'autre côté — regarder",
+    start: "C'est parti !",
     hints: ["Glacial", "Froid", "Tiède", "Chaud", "Brûlant !"], movedG: "Un petit rire… le marié se faufile vers une autre cachette !", movedB: "Un petit rire… la mariée se faufile vers une autre cachette !",
     win: "Mazel Tov !", foundG: "Vous avez trouvé le marié en {t} secondes", foundB: "Vous avez trouvé la mariée en {t} secondes",
     best: "Votre record : {t} s", newBest: "Nouveau record !", again: "Rejouer", back: "Retour à la recherche",
     procession: "Les parents des deux familles accompagnent le marié et la mariée jusqu’à la houppa", skip: "Toucher pour passer",
     rabbi: "Rabbin", storyR: "Vous êtes le rabbin ! Les mariés se cachent tous les deux dans le jardin et la cérémonie prend du retard. Trouvez-les — chacun attendra près de la houppa.", foundOneG: "Vous avez trouvé le marié ! Il attend près de la houppa. Trouvez maintenant la mariée", foundOneB: "Vous avez trouvé la mariée ! Elle attend près de la houppa. Trouvez maintenant le marié", foundBoth: "Vous avez trouvé les mariés en {t} secondes", tipR: "Astuce : cherchez derrière le gâteau, les arbres et la scène, et parmi les invités. En mode facile, la jauge indique si vous approchez de celui qui se cache encore", subR: "Ou jouez le rabbin et trouvez-les tous les deux !",
-    cityHi: "Bienvenue en ville — New York, 1910",
     viewThird: "Vue : derrière", viewFirst: "Vue : yeux",
     boardShip: "Monter à bord", boardTitanic: "Monter à bord du Titanic", boardCart: "Monter dans la calèche", boardTram: "Monter dans le tramway", leave: "Descendre", sailHelp: "W/S – vitesse · A/D – barre · E – descendre près d’un quai", sailHelpTouch: "Joystick : en avant pour la vitesse, sur le côté pour la barre", rideHelp: "La calèche vous fait faire le tour de la ville. Descendez quand vous voulez", cantLeave: "Approchez d’un quai ou d’une jetée pour descendre",
+    subCity: "Pendant la recherche, vous pouvez sortir par le portail du jardin et découvrir le New York de 1910.", cityHi: "New York, 1910. En cherchant, vous avez franchi le portail du jardin : toute une ville s'ouvre devant vous. La musique de la noce s'éloigne.", storyBack: "De retour au jardin. Les klezmorim jouent toujours — la recherche continue !", storyMarket: "Le marché des charrettes : cornichons et pain frais, et quelqu'un crie les prix en yiddish.", storySyn: "La synagogue est calme. La lumière perpétuelle brille devant l'Arche sainte, et deux hommes se balancent sur leur livre de prières.", storyChurch: "Les cloches de l'église sonnent au-dessus de la rue. Des immigrants du monde entier vivent dans cette ville.", storyHarbour: "Au port, on décharge des marchandises venues d'Europe. Beaucoup d'invités de la noce sont arrivés sur des bateaux comme ceux-ci.", storyShip: "Le navire quitte le quai. Depuis l'eau on voit toute la ville — mais la houppa attend.", storyTitanic: "Sur le pont du Titanic. Restez loin des icebergs…", storyCarriage: "En route pour un tour. De la banquette on voit tout le quartier — mais une noce attend au jardin.", ctrlD: "ZQSD / WASD — marcher / barrer · souris ou flèches — regarder · Maj — courir · E — monter et descendre · V — caméra", ctrlM: "Joystick gauche — marcher et barrer · joystick droit — regarder",
     home: "Retour au site", fledG: "Le marié s'est enfui !", fledB: "La mariée s'est enfuie !", music: "Musique", musicNote: "Musique : airs originaux dans le style klezmer (un freylekhs et un bulgar)", rabbiHint: "Le rabbin : « Il me semble avoir vu {who} près de {place}… »", whoG: "le marié", whoB: "la mariée", sound: "Son", menu: "Menu", tip: "Astuce : allez voir le rabbin sous la houppa pour un indice. Regardez aussi derrière le gâteau, les arbres, la scène et parmi les invités",
   },
   ru: {
@@ -84,8 +81,7 @@ const STR = {
     choose: "Выберите персонажа", bride: "Невеста", groom: "Жених",
     storyB: "Вы — невеста. Жених спрятался где-то в саду — найдите его!", storyG: "Вы — жених. Невеста спряталась где-то в саду — найдите её!",
     easy: "Легко", easyD: "Иногда тихонько перебирается в другое место, есть индикатор «горячо-холодно»", hard: "Сложно", hardD: "Часто перемещается и убегает, когда вы рядом, без подсказок",
-    start: "Начать!", ctrlD: "WASD / стрелки — ходьба · мышь — обзор (нажмите на сцену) · Shift — бег",
-    ctrlM: "Джойстик — ходьба · проведите пальцем с другой стороны — обзор",
+    start: "Начать!",
     hints: ["Лёд", "Холодно", "Тепло", "Горячо", "Обжигает!"], movedG: "Послышался смешок… жених крадётся в другое место!", movedB: "Послышался смешок… невеста крадётся в другое место!",
     fledG: "Жених убежал от вас!", fledB: "Невеста убежала от вас!",
     win: "Мазл тов!", foundG: "Вы нашли жениха за {t} сек.", foundB: "Вы нашли невесту за {t} сек.",
@@ -93,9 +89,9 @@ const STR = {
     rabbiHint: "Раввин: «Кажется, я видел {who} возле {place}…»", whoG: "жениха", whoB: "невесту",
     procession: "Родители с обеих сторон ведут жениха и невесту к хупе", skip: "Нажмите, чтобы пропустить",
     rabbi: "Раввин", storyR: "Вы раввин! Жених и невеста оба спрятались в саду, и церемония задерживается. Найдите обоих — каждый найденный будет ждать у хупы.", foundOneG: "Вы нашли жениха! Он ждёт у хупы. Теперь найдите невесту", foundOneB: "Вы нашли невесту! Она ждёт у хупы. Теперь найдите жениха", foundBoth: "Вы нашли жениха и невесту за {t} сек.", tipR: "Совет: ищите за тортом, деревьями и сценой, и среди гостей. На лёгком уровне шкала показывает, насколько вы близко к тому, кто ещё прячется", subR: "Или сыграйте раввина и найдите обоих!",
-    cityHi: "Добро пожаловать в город — Нью-Йорк, 1910",
     viewThird: "Вид: сзади", viewFirst: "Вид: глазами",
     boardShip: "Подняться на корабль", boardTitanic: "Подняться на «Титаник»", boardCart: "Прокатиться в карете", boardTram: "Сесть в конку", leave: "Сойти", sailHelp: "W/S – скорость · A/D – руль · E – сойти у причала", sailHelpTouch: "Джойстик: вперёд – скорость, в сторону – руль", rideHelp: "Карета везёт вас по городу. Сойти можно в любой момент", cantLeave: "Подойдите к причалу или пирсу, чтобы сойти",
+    subCity: "Во время поисков можно выйти через ворота сада и открыть для себя Нью-Йорк 1910 года.", cityHi: "Нью-Йорк, 1910. В поисках вы вышли за ворота сада — а тут целый город. Свадебная музыка остаётся позади.", storyBack: "Снова в саду. Клезмеры всё ещё играют — поиски продолжаются!", storyMarket: "Рынок тележек: солёные огурцы и свежий хлеб, кто-то выкрикивает цены на идише.", storySyn: "В синагоге тихо. Перед Ковчегом горит вечный огонь, двое мужчин раскачиваются над молитвенниками.", storyChurch: "Над улицей звонят церковные колокола. В этом городе живут иммигранты со всего света.", storyHarbour: "В порту разгружают товары из Европы. Многие гости свадьбы приплыли сюда на таких кораблях.", storyShip: "Корабль отходит от причала. С воды виден весь город — но хупа ждёт.", storyTitanic: "На палубе «Титаника». Только держитесь подальше от айсбергов…", storyCarriage: "Карета отправляется в путь. С сиденья виден весь квартал — но в саду ждёт свадьба.", ctrlD: "WASD — ходьба / руль · мышь или стрелки — обзор · Shift — бег · E — сесть и сойти · V — камера", ctrlM: "Левый джойстик — ходьба и руль · правый джойстик — обзор",
     home: "Назад на сайт", music: "Музыка", musicNote: "Музыка: оригинальные мелодии в стиле клезмер (фрейлехс и булгар)", sound: "Звуки", menu: "Меню",
     tip: "Совет: подойдите к раввину под хупой — он даст подсказку. Ищите также за тортом, деревьями, сценой и среди гостей",
   },
@@ -507,6 +503,38 @@ function poseMe(now, dt) {
   to(u.armL, "x", role === "rabbi" ? hold : -.12 - sw * .45); to(u.armR, "x", role === "bride" ? hold : -.12 + sw * .45);
   to(u.armL, "z", role === "rabbi" ? .3 : .06); to(u.armR, "z", role === "bride" ? -.3 : -.06);
 }
+// ------------------------------------------------------------------ sound of the place: wedding music in the garden, the street outside
+const amb = makeAmbience(() => ac());
+const where = () => ({
+  garden: Math.abs(P.x) < 24.6 && Math.abs(P.z) < 24.6,
+  syn: P.x > city.SYN_IN[0] && P.x < city.SYN_IN[2] && P.z > city.SYN_IN[1] && P.z < city.SYN_IN[3],
+});
+let ambT = 0;
+function soundscape(now) {
+  const w = where(), inside = state !== "play" || w.garden;
+  // the band plays in the garden; step out of the gate and the music fades away
+  const lvl = inside ? .95 : 0;
+  if (music.gain && music.lvl !== lvl) { music.gain.gain.setTargetAtTime(lvl, actx.currentTime, inside ? .6 : .9); music.lvl = lvl; }
+  if (music.el) music.el.volume = Math.max(0, Math.min(1, music.el.volume + ((inside ? 1 : 0) - music.el.volume) * .05));
+  if (now < ambT) return; ambT = now + 50;
+  const harbour = Math.max(0, Math.min(1, (P.x - 32) / 12)) * (P.z > 28 || P.x > 48 ? 1 : 0);
+  amb.update({ on: soundOn && state !== "menu", x: P.x, z: P.z, yaw: P.yaw, inGarden: inside, inSyn: w.syn, harbour,
+    vehicles: city.vehicles.map(v => ({ x: v.g.position.x, z: v.g.position.z, v: v.v })), church: [-41.5, 61] });
+  if (state === "play") storyBeats(w);
+}
+// ------------------------------------------------------------------ the story: while searching, you discover the city
+const seen = new Set();
+function beat(k) { if (seen.has(k)) return; seen.add(k); showMsg(T(k), 6000); }
+function storyBeats(w) {
+  if (w.garden) { if (seen.has("cityHi") && !seen.has("storyBack")) beat("storyBack"); return; }
+  if (w.syn) return beat("storySyn");
+  if (P.ride && P.ride.type === "ship") return beat(P.ride.ref.kind === "titanic" ? "storyTitanic" : "storyShip");
+  if (P.ride) return beat("storyCarriage");
+  if (P.x > 35.5 && P.z > 38) return beat("storyHarbour");
+  if (Math.abs(P.x) < 24 && P.z > 55.5 && P.z < 66.5) return beat("storyMarket");
+  if (Math.hypot(P.x + 31, P.z - 61) < 6) return beat("storyChurch");
+}
+
 // ------------------------------------------------------------------ riding: sail a ship, or ride a carriage
 P.ride = null; P.lift = 0;
 let actFor = null, actT = 0;
@@ -542,14 +570,14 @@ function act() {
   }
   const r = city.nearRide(P.x, P.z);
   if (!r) return;
-  P.ride = r; actT = 0;
+  P.ride = r; actT = 0; rideCam.yaw = 0; rideCam.pitch = .3;
   if (r.type === "cart") { r.ref.ridden = true; showMsg(T("rideHelp"), 3500); }
-  else { r.ref.v = 0; showMsg(T(touch ? "sailHelpTouch" : "sailHelp"), 4000); }
+  else { r.ref.v = 0; showMsg(T(touch ? "sailHelpTouch" : "sailHelp"), 4000); if (soundOn) amb.horn(r.ref.kind === "titanic" ? .3 : r.ref.kind === "row" ? 0 : .18); }
 }
 function ride(fx, fz, dt) {
   const r = P.ride;
   if (r.type === "ship") {
-    city.sail(r.ref, Math.max(-.4, Math.min(1, fz)), -fx, dt);
+    city.sail(r.ref, Math.max(-.6, Math.min(1, fz)), -fx, dt);
     const sp = city.shipSpot(r.ref); P.x = sp.x; P.z = sp.z; P.lift = sp.y;
     P.yaw = r.ref.g.rotation.y + Math.PI; P.moving = false;
   } else {
@@ -740,40 +768,47 @@ addEventListener("mousemove", e => {
   if (dragging) { look(e.clientX - lastX, e.clientY - lastY); lastX = e.clientX; lastY = e.clientY; }
 });
 function look(dx, dy) {
-  const rtlFlip = 1;
-  P.yaw -= dx * LOOK * rtlFlip;
+  if (P.ride) {                                      // aboard: swing the camera round the ship or carriage
+    rideCam.yaw -= dx * LOOK; rideCam.pitch = Math.max(-.35, Math.min(1.1, rideCam.pitch + dy * LOOK));
+    return;
+  }
+  P.yaw -= dx * LOOK;
   P.pitch = Math.max(-1.45, Math.min(1.2, P.pitch - dy * LOOK));
 }
-// touch: joystick on one side, look-drag on the other
-const joy = { id: null, ox: 0, oy: 0, dx: 0, dy: 0 }, lookT = { id: null, x: 0, y: 0 };
+const rideCam = { yaw: 0, pitch: .25 };
+// touch: two identical joysticks — the left one walks (or steers), the right one turns the view
+const joy = { id: null, ox: 0, oy: 0, dx: 0, dy: 0 }, joy2 = { id: null, ox: 0, oy: 0, dx: 0, dy: 0 };
 const joyEl = document.getElementById("joy"), knob = document.getElementById("knob");
+const joyEl2 = document.getElementById("joy2"), knob2 = document.getElementById("knob2");
+function stickStart(j, el, t) {
+  j.id = t.identifier; j.ox = t.clientX; j.oy = t.clientY; j.dx = j.dy = 0;
+  el.style.left = (t.clientX - 60) + "px"; el.style.top = (t.clientY - 60) + "px"; el.style.right = el.style.bottom = "auto"; el.classList.add("on");
+}
+function stickMove(j, k, t) {
+  let dx = t.clientX - j.ox, dy = t.clientY - j.oy; const m = Math.hypot(dx, dy), max = 50;
+  if (m > max) { dx = dx / m * max; dy = dy / m * max; }
+  j.dx = dx / max; j.dy = dy / max; k.style.transform = `translate(${dx}px, ${dy}px)`;
+}
+function stickEnd(j, el, k) { j.id = null; j.dx = j.dy = 0; k.style.transform = ""; el.classList.remove("on"); el.style.left = el.style.top = el.style.right = el.style.bottom = ""; }
 canvas.addEventListener("touchstart", e => {
   if (state !== "play") return;
   for (const t of e.changedTouches) {
-    const leftSide = t.clientX < innerWidth / 2;
-    if (leftSide && joy.id === null) {
-      joy.id = t.identifier; joy.ox = t.clientX; joy.oy = t.clientY; joy.dx = joy.dy = 0;
-      joyEl.style.left = (t.clientX - 60) + "px"; joyEl.style.top = (t.clientY - 60) + "px"; joyEl.classList.add("on");
-    } else if (lookT.id === null) { lookT.id = t.identifier; lookT.x = t.clientX; lookT.y = t.clientY; }
+    if (t.clientX < innerWidth / 2) { if (joy.id === null) stickStart(joy, joyEl, t); }
+    else if (joy2.id === null) stickStart(joy2, joyEl2, t);
   }
   e.preventDefault();
 }, { passive: false });
 canvas.addEventListener("touchmove", e => {
   for (const t of e.changedTouches) {
-    if (t.identifier === joy.id) {
-      let dx = t.clientX - joy.ox, dy = t.clientY - joy.oy; const m = Math.hypot(dx, dy), max = 50;
-      if (m > max) { dx = dx / m * max; dy = dy / m * max; }
-      joy.dx = dx / max; joy.dy = dy / max; knob.style.transform = `translate(${dx}px, ${dy}px)`;
-    } else if (t.identifier === lookT.id) {
-      look((t.clientX - lookT.x) * 1.6, (t.clientY - lookT.y) * 1.6); lookT.x = t.clientX; lookT.y = t.clientY;
-    }
+    if (t.identifier === joy.id) stickMove(joy, knob, t);
+    else if (t.identifier === joy2.id) stickMove(joy2, knob2, t);
   }
   e.preventDefault();
 }, { passive: false });
 const endTouch = e => {
   for (const t of e.changedTouches) {
-    if (t.identifier === joy.id) { joy.id = null; joy.dx = joy.dy = 0; knob.style.transform = ""; joyEl.classList.remove("on"); }
-    if (t.identifier === lookT.id) lookT.id = null;
+    if (t.identifier === joy.id) stickEnd(joy, joyEl, knob);
+    if (t.identifier === joy2.id) stickEnd(joy2, joyEl2, knob2);
   }
 };
 canvas.addEventListener("touchend", endTouch); canvas.addEventListener("touchcancel", endTouch);
@@ -847,7 +882,7 @@ function startMusic() {
   g.gain.setValueAtTime(0, a.currentTime); g.gain.setTargetAtTime(.95, a.currentTime, .25);    // gentle fade-in
   s.connect(g).connect(a.destination);
   s.start(a.currentTime + .02, music.offset);
-  music.src = s; music.gain = g; music.t0 = a.currentTime + .02;
+  music.src = s; music.gain = g; music.lvl = undefined; music.t0 = a.currentTime + .02;
   // if the audio clock is not running a second later (blocked), use the plain <audio> fallback
   setTimeout(() => { if (music.want && a.state !== "running") { stopMusic(); music.want = true; playFallback(); } }, 1200);
 }
@@ -930,7 +965,7 @@ function startGame() {
   P.x = START.x; P.z = START.z; P.yaw = START.yaw; P.pitch = -0.05;
   setupHiders();
   makeMe();
-  P.inCity = false;
+  P.inCity = false; seen.clear();
   if (P.ride && P.ride.type === "cart") P.ride.ref.ridden = false;
   P.ride = null; P.lift = 0;
   rabbi.visible = role !== "rabbi";                     // when you are the rabbi, he is you
@@ -942,9 +977,9 @@ function startGame() {
   state = "play"; t0 = performance.now(); lastMove = t0; elapsed = 0;
   $("#menu").hidden = true; $("#win").hidden = true; $("#hud").hidden = false;
   $("#heat").hidden = difficulty !== "easy";
-  $("#joy").hidden = !touch;
+  $("#joy").hidden = !touch; $("#joy2").hidden = !touch;
   showMsg(T(role === "bride" ? "storyB" : role === "groom" ? "storyG" : "storyR"), 5000);
-  setTimeout(() => { if (state === "play") showMsg(T(role === "rabbi" ? "tipR" : "tip"), 4500); }, 5600);
+  setTimeout(() => { if (state === "play" && !P.inCity) showMsg(T(role === "rabbi" ? "tipR" : "tip"), 4500); }, 5600);
 }
 function showMsg(s, ms = 3000) { const m = $("#msg"); m.textContent = s; m.classList.add("on"); clearTimeout(msgTimer); msgTimer = setTimeout(() => m.classList.remove("on"), ms); }
 
@@ -1190,6 +1225,8 @@ function frame() {
   updateWanderers(dt, ts);
   city.update(dt, ts, P, stepMover);
   updateAct(now);
+  soundscape(now);
+  if (document.body.classList.contains("playing") !== (state === "play")) document.body.classList.toggle("playing", state === "play");
   {                                                       // far out in the city, the garden's guests are behind buildings
     const away = state === "play" && (Math.abs(P.x) > 36 || P.z > 40 || P.z < -36);
     if (away !== gardenHidden) { gardenHidden = away; for (const g of gardenPeople()) g.visible = !away; }
@@ -1202,13 +1239,14 @@ function frame() {
     if (keys.has("KeyS") || keys.has("ArrowDown")) fz -= 1;
     if (keys.has("KeyA") || keys.has("KeyQ")) fx -= 1;
     if (keys.has("KeyD")) fx += 1;
-    if (keys.has("ArrowLeft")) P.yaw += 2.2 * dt;
-    if (keys.has("ArrowRight")) P.yaw -= 2.2 * dt;
+    if (keys.has("ArrowLeft")) { if (P.ride) rideCam.yaw += 1.6 * dt; else P.yaw += 2.2 * dt; }
+    if (keys.has("ArrowRight")) { if (P.ride) rideCam.yaw -= 1.6 * dt; else P.yaw -= 2.2 * dt; }
+    if (joy2.id !== null) look(joy2.dx * 900 * dt, joy2.dy * 520 * dt);
     if (joy.id !== null) { fx += joy.dx; fz += -joy.dy; }
     if (P.ride) { ride(fx, fz, dt); fx = fz = 0; }
     const m = Math.hypot(fx, fz);
     P.moving = m > 0;
-    if (!P.inCity && (Math.abs(P.x) > 24.6 || Math.abs(P.z) > 24.6)) { P.inCity = true; showMsg(T("cityHi"), 4500); }
+    if (!P.inCity && (Math.abs(P.x) > 24.6 || Math.abs(P.z) > 24.6)) { P.inCity = true; seen.add("cityHi"); showMsg(T("cityHi"), 6000); }
     if (m > 0) {
       if (m > 1) { fx /= m; fz /= m; }
       const sp = (keys.has("ShiftLeft") || keys.has("ShiftRight") || Math.hypot(joy.dx, joy.dy) > .95 ? 5.6 : 3.4) * dt;
@@ -1314,9 +1352,9 @@ function frame() {
     camera.lookAt(P.x + fx * 2.5, 1.35 + Math.tan(P.pitch) * 2.5, P.z + fz * 2.5);
   } else viewCam.dist = view3 ? 3.4 : viewCam.dist;
   if (P.ride && state === "play") {                       // riding: follow the ship or the carriage from behind
-    const o = P.ride.ref.g, a = o.rotation.y, fx = Math.sin(a), fz = Math.cos(a);
+    const o = P.ride.ref.g, a = o.rotation.y + rideCam.yaw, fx = Math.sin(a), fz = Math.cos(a);
     const s = P.ride.ref, ship = P.ride.type === "ship";
-    const D = ship ? s.len * .55 + 8 : 8.5, H = ship ? (s.lift || 1) + 4.5 + s.len * .2 : 4;
+    const D = ship ? s.len * .55 + 8 : 8.5, H = (ship ? (s.lift || 1) + 2 + s.len * .2 : 2.5) + rideCam.pitch * D * .55;
     const side = ship ? D * .45 : 0;                     // a three-quarter view shows the whole ship
     camera.position.set(o.position.x - fx * D + fz * side, H, o.position.z - fz * D - fx * side);
     camera.lookAt(o.position.x + fx * 6, ship ? (s.lift || 1) + 1 : 1.6, o.position.z + fz * 6);

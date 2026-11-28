@@ -204,16 +204,43 @@ export function buildCity(ctx) {
   streetRow("z", 35.5, -1, -35.5, HZ, 11, 4, 6, { shop: true });                    // east row, up to the harbour
   streetRow("x", 89.5, -1, -35.5, 35.5, 11, 4, 6, { shop: true, skip: [-10, 10] }); // south row, leaving room for the synagogue
   streetRow("x", HZ, 1, 35.5, B, 8, 3, 4, { shop: false });                         // the last houses before the quay
-  for (const [x0, z0, x1, z1] of OUT) { block(ROOF, (x0 + x1) / 2, 4, (z0 + z1) / 2, x1 - x0 - 2, 8, z1 - z0 - 2); solid(x0, z0, x1, z1); }
+  for (const [x0, z0, x1, z1, f] of OUT) {
+    if (f === "n") {                                  // leave the synagogue (x -9..9) hollow so you can walk in
+      for (const [a, b] of [[x0, -9.2], [9.2, x1]]) { block(ROOF, (a + b) / 2, 4, (z0 + z1) / 2, b - a - 1, 8, z1 - z0 - 2); solid(a, z0, b, z1); }
+      continue;
+    }
+    block(ROOF, (x0 + x1) / 2, 4, (z0 + z1) / 2, x1 - x0 - 2, 8, z1 - z0 - 2); solid(x0, z0, x1, z1);
+  }
 
   // ---------------------------------------------------------------- the synagogue at the end of the main street
+  // a period synagogue you can walk into: pews, a bimah in the middle, the women's gallery,
+  // brass chandeliers, a blue ceiling with gold stars, and the Aron Kodesh with its parochet,
+  // the Tablets above it and the eternal light
+  const SYN_IN = [-8.6, 89.9, 8.6, 101.1];
+  const prayers = [];
   {
-    const z = 89.5, x0 = -9, x1 = 9;
-    block(col("#cdb994"), 0, 6.5, z + 6, x1 - x0, 13, 12);
-    for (let f = 0; f < 2; f++) for (let i = 0; i < 6; i++) block(SYN, x0 + 1.5 + i * 3, 2 + f * 4.6, z - .06, 2.97, 4.4, .12);
+    const z = 89.5, x0 = -9, x1 = 9, Hs = 13, zb = 101.5;
+    const STONE = col("#cdb994"), PLASTER = col("#efe3c8"), DOORW = 1.3, DOORH = 3.4;
+    // walls (front wall has a doorway)
+    block(STONE, x0 + .2, Hs / 2, (z + zb) / 2, .4, Hs, zb - z); block(STONE, x1 - .2, Hs / 2, (z + zb) / 2, .4, Hs, zb - z);
+    block(STONE, 0, Hs / 2, zb - .2, x1 - x0, Hs, .4);
+    block(STONE, (x0 - DOORW) / 2, Hs / 2, z + .2, -DOORW - x0, Hs, .4); block(STONE, (x1 + DOORW) / 2, Hs / 2, z + .2, x1 - DOORW, Hs, .4);
+    block(STONE, 0, (Hs + DOORH) / 2, z + .2, DOORW * 2, Hs - DOORH, .4);
+    solid(x0, z, x0 + .4, zb); solid(x1 - .4, z, x1, zb); solid(x0, zb - .4, x1, zb);
+    solid(x0, z, -DOORW, z + .4); solid(DOORW, z, x1, z + .4);
+    // facade: arched windows, with the doorway left open
+    for (let f = 0; f < 2; f++) for (let i = 0; i < 6; i++) {
+      if (f === 0 && (i === 2 || i === 3)) continue;
+      block(SYN, x0 + 1.5 + i * 3, 2 + f * 4.6, z - .06, 2.97, 4.4, .12);
+    }
+    block(col("#d8c6a1"), -2.15, 2.2, z - .06, 1.7, 4.4, .12); block(col("#d8c6a1"), 2.15, 2.2, z - .06, 1.7, 4.4, .12);
+    block(col("#d8c6a1"), 0, 3.9, z - .06, 2.6, 1, .12);
+    block(col("#e3c26b"), 0, 3.5, z - .1, 2.9, .14, .1);
+    for (const s of [-1, 1]) block(col("#4a2e1a"), s * 1.95, 1.7, z + .9, .1, 3.3, 1.3);   // the doors, open
     block(CORNICE, 0, 13.2, z - .1, 18.4, .5, .6);
-    // gable with the rose window
     block(col("#d8c6a1"), 0, 14.6, z + .3, 8, 2.4, .8);
+    block(ROOF, 0, 13.6, (z + zb) / 2, 18, 1.2, zb - z);
+    // rose window with the Star of David, outside and in
     const rc = document.createElement("canvas"); rc.width = rc.height = 128;
     const g = rc.getContext("2d");
     g.fillStyle = "#d8c6a1"; g.fillRect(0, 0, 128, 128);
@@ -224,21 +251,120 @@ export function buildCity(ctx) {
     const rt = new THREE.CanvasTexture(rc); rt.colorSpace = THREE.SRGBColorSpace;
     const rose = new THREE.MeshLambertMaterial({ map: rt, emissive: "#ffffff", emissiveMap: rt, emissiveIntensity: 0 }); night.push([rose, .7]);
     const rm = new THREE.Mesh(new THREE.BoxGeometry(4.2, 4.2, .15), rose); rm.position.set(0, 10.4, z - .14); scene.add(rm);
+    const rin = new THREE.Mesh(new THREE.PlaneGeometry(4, 4), new THREE.MeshBasicMaterial({ map: rt })); rin.position.set(0, 9.6, z + .42); scene.add(rin);
     // twin towers with domes
     for (const sx of [-1, 1]) {
       const tx = sx * 10.2;
-      block(col("#cdb994"), tx, 8.5, z + 2, 3.4, 17, 4);
+      block(STONE, tx, 8.5, z + 2, 3.4, 17, 4); solid(tx - 1.7, z, tx + 1.7, z + 4);
       for (let f = 0; f < 4; f++) block(SYN, tx, 2 + f * 4, z - .06, 2.2, 3.6, .12);
       block(CORNICE, tx, 17.2, z + 2, 3.8, .5, 4.4);
       block(col("#8a6f3f"), tx, 18.1, z + 2, 2.6, 1.4, 2.6); block(col("#8a6f3f"), tx, 19.1, z + 2, 1.6, .8, 1.6);
       block(col("#e3c26b"), tx, 20, z + 2, .18, 1.2, .18);
     }
-    // steps and doors
     for (let s = 0; s < 3; s++) block(col("#bdb4a3"), 0, .1 + s * .2, z - .6 - (2 - s) * .45, 8 - s * .8, .2, .9);
-    block(col("#4a2e1a"), 0, 1.7, z - .1, 2.4, 3.2, .1);
-    // a gold Star of David on the gable top
     const st = new THREE.Mesh(new THREE.CircleGeometry(.8, 3), col("#e3c26b")); st.position.set(0, 16.6, z - .2); st.rotation.y = Math.PI; scene.add(st);
     const st2 = st.clone(); st2.rotation.z = Math.PI; scene.add(st2);
+
+    // ---- inside
+    const ix0 = x0 + .4, ix1 = x1 - .4, iz0 = z + .4, iz1 = zb - .4, IH = 12.4;
+    const fl = new THREE.Mesh(new THREE.PlaneGeometry(ix1 - ix0, iz1 - iz0), new THREE.MeshLambertMaterial({ map: (() => { const t = pixTex((gg, n, r) => { for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { gg.fillStyle = shade(y % 4 === 3 ? "#6b4a2b" : "#9a7446", .9 + r() * .15); gg.fillRect(x, y, 1, 1); } }, 16, 161); t.repeat.set(9, 6); return t; })() }));
+    fl.rotation.x = -Math.PI / 2; fl.position.set(0, .07, (iz0 + iz1) / 2); scene.add(fl);
+    // plaster walls, a wooden dado, and a blue ceiling with gold stars
+    block(PLASTER, ix0 + .03, IH / 2, (iz0 + iz1) / 2, .06, IH, iz1 - iz0); block(PLASTER, ix1 - .03, IH / 2, (iz0 + iz1) / 2, .06, IH, iz1 - iz0);
+    block(PLASTER, 0, IH / 2, iz1 - .03, ix1 - ix0, IH, .06);
+    block(PLASTER, (ix0 - DOORW) / 2, IH / 2, iz0 + .03, -DOORW - ix0, IH, .06); block(PLASTER, (ix1 + DOORW) / 2, IH / 2, iz0 + .03, ix1 - DOORW, IH, .06);
+    block(PLASTER, 0, (IH + DOORH) / 2, iz0 + .03, DOORW * 2, IH - DOORH, .06);
+    for (const [x, zz, w, d] of [[ix0 + .08, (iz0 + iz1) / 2, .06, iz1 - iz0], [ix1 - .08, (iz0 + iz1) / 2, .06, iz1 - iz0], [0, iz1 - .08, ix1 - ix0, .06]]) block(WOOD, x, .6, zz, w, 1.2, d);
+    const sky = pixTex((gg, n, r) => { gg.fillStyle = "#23407a"; gg.fillRect(0, 0, n, n); for (let i = 0; i < 6; i++) { gg.fillStyle = r() < .5 ? "#f0d684" : "#fff3c4"; gg.fillRect((r() * n) | 0, (r() * n) | 0, 1, 1); } }, 16, 163);
+    sky.repeat.set(5, 4);
+    const ceil = new THREE.Mesh(new THREE.PlaneGeometry(ix1 - ix0, iz1 - iz0), new THREE.MeshBasicMaterial({ map: sky }));
+    ceil.rotation.x = Math.PI / 2; ceil.position.set(0, IH, (iz0 + iz1) / 2); scene.add(ceil);
+    // stained-glass windows on the side walls, inside
+    const sglass = pixTex((gg, n, r) => {
+      gg.fillStyle = "#efe3c8"; gg.fillRect(0, 0, n, n);
+      const C2 = ["#2f5aa8", "#e3b341", "#3f6aa8", "#b8323a", "#4f8a5a"];
+      for (let y = 2; y < 15; y++) for (let x = 4; x < 12; x++) {
+        if (y < 5 && Math.abs(x - 7.5) > (y - 1) * 1.2) continue;
+        gg.fillStyle = (x === 4 || x === 11 || y === 14) ? "#6b5a3a" : C2[(x * 2 + y) % C2.length]; gg.fillRect(x, y, 1, 1);
+      }
+    }, 16, 165);
+    const SG = new THREE.MeshBasicMaterial({ map: sglass });
+    for (let i = 0; i < 3; i++) for (const sx of [-1, 1]) for (const y of [2.8, 7.6]) block(SG, sx * (ix1 - .1), y, 92.5 + i * 3.4, .05, 3.2, 2.2);
+    // pews facing the ark
+    for (const sx of [-1, 1]) for (let i = 0; i < 5; i++) {
+      const zz = 91.4 + i * 1.5, xc = sx * 5.05, w = 4.5;
+      block(WOOD, xc, .48, zz, w, .1, .5); block(WOOD, xc, .85, zz - .27, w, .75, .08);
+      for (const e of [-1, 1]) block(WOOD, xc + e * w / 2, .45, zz - .05, .08, .9, .6);
+      solid(xc - w / 2, zz - .33, xc + w / 2, zz + .27);
+    }
+    // the bimah in the middle
+    {
+      const bz = 94.6, B2 = 1.7;
+      block(WOOD, 0, .3, bz, B2 * 2, .6, B2 * 2);
+      for (const [x, zz, w, d] of [[0, bz - B2, B2 * 2, .08], [0, bz + B2, B2 * 2, .08], [-B2, bz, .08, B2 * 2], [B2, bz + .5, .08, B2 * 2 - 1]]) block(col("#c9a64a"), x, 1.1, zz, w, .08, d);
+      for (const [x, zz] of [[-B2, bz - B2], [B2, bz - B2], [-B2, bz + B2], [B2, bz + B2]]) block(WOOD, x, .95, zz, .14, .7, .14);
+      block(WOOD, 0, 1.05, bz + .3, 1.3, .9, .7); block(col("#5a1f2a"), 0, 1.55, bz + .3, 1.4, .08, .8, -.25);
+      block(WOOD, B2 + .35, .15, bz - .9, .7, .3, .9);
+      solid(-B2, bz - B2, B2, bz + B2);
+    }
+    // women's gallery along both side walls
+    for (const sx of [-1, 1]) {
+      const gx = sx * (ix1 - .95);
+      block(WOOD, gx, 4.2, 95.2, 1.9, .25, iz1 - iz0 - 2.5);
+      block(col("#c9a64a"), sx * (ix1 - 1.9), 4.85, 95.2, .06, .06, iz1 - iz0 - 2.5);
+      for (let k = 0; k < 14; k++) block(WOOD, sx * (ix1 - 1.9), 4.6, 90.7 + k * .7, .05, .5, .05);
+      for (let k = 0; k < 4; k++) { const zz = 91.2 + k * 2.9; block(col("#e8dcc2"), sx * (ix1 - 1.9), 6, zz, .26, 12, .26); block(col("#c9a64a"), sx * (ix1 - 1.9), 4.05, zz, .4, .2, .4); solid(sx * (ix1 - 1.9) - .15, zz - .15, sx * (ix1 - 1.9) + .15, zz + .15); }
+    }
+    // the Aron Kodesh on the far wall
+    {
+      const az = iz1 - .5;
+      for (let s = 0; s < 3; s++) block(col("#8a6239"), 0, .12 + s * .2, az - .8 + s * .3, 6 - s * .8, .24, 1.8 - s * .6);
+      block(col("#5a3a1e"), 0, 3.1, az + .05, 4.2, 4.6, .8);                     // the ark
+      for (const sx of [-1, 1]) { block(col("#c9a64a"), sx * 2.25, 3.1, az - .25, .35, 4.8, .35); block(col("#c9a64a"), sx * 2.25, 5.65, az - .25, .55, .3, .55); }
+      block(col("#5a3a1e"), 0, 5.75, az - .05, 5.2, .5, 1);                      // cornice over the ark
+      block(col("#c9a64a"), 0, 6.08, az - .05, 5.3, .12, 1.05);
+      // the parochet: deep red velvet, a gold crown and two lions
+      const pc = document.createElement("canvas"); pc.width = 128; pc.height = 160;
+      const pg = pc.getContext("2d");
+      pg.fillStyle = "#6e1424"; pg.fillRect(0, 0, 128, 160);
+      for (let y = 0; y < 160; y += 4) { pg.fillStyle = "rgba(0,0,0,.12)"; pg.fillRect(0, y, 128, 1); }
+      pg.strokeStyle = "#e3c26b"; pg.lineWidth = 6; pg.strokeRect(6, 6, 116, 148);
+      pg.fillStyle = "#e3c26b"; pg.fillRect(6, 140, 116, 8);
+      pg.beginPath(); pg.moveTo(40, 52); pg.lineTo(46, 30); pg.lineTo(55, 44); pg.lineTo(64, 24); pg.lineTo(73, 44); pg.lineTo(82, 30); pg.lineTo(88, 52); pg.closePath(); pg.fill();   // crown
+      pg.fillRect(40, 52, 48, 7);
+      for (const s of [-1, 1]) { pg.save(); pg.translate(64 + s * 30, 96); pg.scale(s, 1); pg.fillRect(-14, -8, 22, 14); pg.fillRect(4, -18, 10, 12); pg.fillRect(-14, 6, 4, 14); pg.fillRect(2, 6, 4, 14); pg.fillRect(-18, -12, 4, 8); pg.restore(); }   // lions
+      pg.font = "bold 15px 'Frank Ruhl Libre', David, serif"; pg.textAlign = "center"; pg.direction = "rtl"; pg.fillText("כתר תורה", 64, 76);
+      const ptx = new THREE.CanvasTexture(pc); ptx.colorSpace = THREE.SRGBColorSpace;
+      const par = new THREE.Mesh(new THREE.PlaneGeometry(3.4, 4.2), new THREE.MeshLambertMaterial({ map: ptx, emissive: "#ffffff", emissiveMap: ptx, emissiveIntensity: .12 }));
+      par.position.set(0, 3.05, az - .37); par.rotation.y = Math.PI; scene.add(par);
+      // the Tablets of the Covenant above the ark
+      const tc = document.createElement("canvas"); tc.width = 128; tc.height = 96;
+      const tg = tc.getContext("2d");
+      tg.clearRect(0, 0, 128, 96);
+      for (const cx of [34, 94]) {
+        tg.fillStyle = "#e3c26b"; tg.beginPath(); tg.arc(cx, 30, 28, Math.PI, 0); tg.lineTo(cx + 28, 92); tg.lineTo(cx - 28, 92); tg.closePath(); tg.fill();
+        tg.fillStyle = "#f7f1e1"; tg.beginPath(); tg.arc(cx, 31, 24, Math.PI, 0); tg.lineTo(cx + 24, 88); tg.lineTo(cx - 24, 88); tg.closePath(); tg.fill();
+      }
+      tg.fillStyle = "#2b2b2b"; tg.font = "bold 13px 'Frank Ruhl Libre', David, serif"; tg.textAlign = "center";
+      const L1 = ["א", "ב", "ג", "ד", "ה"], L2 = ["ו", "ז", "ח", "ט", "י"];
+      L1.forEach((l, i) => tg.fillText(l, 94, 34 + i * 12)); L2.forEach((l, i) => tg.fillText(l, 34, 34 + i * 12));
+      const ttx = new THREE.CanvasTexture(tc); ttx.colorSpace = THREE.SRGBColorSpace;
+      const tab = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 1.95), new THREE.MeshBasicMaterial({ map: ttx, transparent: true }));
+      tab.position.set(0, 7.3, az - .2); tab.rotation.y = Math.PI; scene.add(tab);
+      // the eternal light
+      block(IRON, 0, 8.6, az - 1.6, .03, 2.4, .03);
+      const ner = new THREE.MeshLambertMaterial({ color: "#c0392b", emissive: "#ff5a2a", emissiveIntensity: 1.2 });
+      const nm = new THREE.Mesh(new THREE.BoxGeometry(.32, .38, .32), ner); nm.position.set(0, 7.2, az - 1.6); scene.add(nm);
+      block(col("#c9a64a"), 0, 7.42, az - 1.6, .4, .08, .4);
+      solid(-3, az - 1.7, 3, iz1);
+    }
+    // brass chandeliers
+    const bulb = new THREE.MeshBasicMaterial({ color: "#ffe2a0" });
+    for (const zz of [92.6, 96.6]) {
+      block(IRON, 0, 10.6, zz, .03, 3.6, .03);
+      block(col("#c9a64a"), 0, 8.8, zz, 1.8, .08, 1.8); block(col("#c9a64a"), 0, 8.6, zz, .3, .4, .3);
+      for (let k = 0; k < 8; k++) { const a = k / 8 * Math.PI * 2; block(bulb, Math.cos(a) * .85, 9.02, zz + Math.sin(a) * .85, .12, .2, .12); }
+    }
   }
 
   // ---------------------------------------------------------------- clock tower at the main crossing
@@ -604,6 +730,12 @@ export function buildCity(ctx) {
       p.position.set(x, 0, HZ + 4 + R() * 50);
       walkers.push({ obj: p, path: [], loop: pts, k: 0, speed: .9 + R() * .4 });
     }
+    // men at prayer in the synagogue, in tallitot, swaying
+    for (const [x, z, ry] of [[-.6, 94.1, 0], [0, 99.3, 0], [-5.4, 97.6, 0], [4.6, 92.9, 0], [6.2, 96, 0]]) {
+      const p = c2.person({ top: pick(["#1b1b1b", "#2b2b2b", "#2f3a4a"]), legs: "#1b1b1b", tallit: true, hat: R() < .5 ? "#111111" : null, kippah: "#151515", beard: R() < .7 ? pick(["#2b1d14", "#7d7d7d", "#cfcfcf"]) : null, book: true });
+      p.position.set(x, x === -.6 ? .6 : 0, z); p.rotation.y = ry;
+      walkers.push({ obj: p, pray: true, ph: R() * 6 });
+    }
     // pushcart vendors
     for (const [x, z] of carts.filter((_, i) => i % 2 === 0)) {
       const p = c2.person({ top: pick(COATS), legs: "#2b2b2b", kippah: pick(["#3a3026", "#2b2b2b"]), beard: R() < .5 ? "#5a4a3a" : null });
@@ -618,7 +750,8 @@ export function buildCity(ctx) {
       for (const b of v.back) if (Math.hypot(p.x + fx * b - x, p.z + fz * b - z) < r + (v.kind === "tram" ? 1.25 : 1.0)) return true;
       if (v.kind === "tram" && Math.hypot(p.x + fx * -5.1 - x, p.z + fz * -5.1 - z) < r + 1.2) return true;
     }
-    for (const w of walkers) if (Math.hypot(w.obj.position.x - x, w.obj.position.z - z) < r + .3) return true;
+    for (const w of walkers) if (!w.pray && Math.hypot(w.obj.position.x - x, w.obj.position.z - z) < r + .3) return true;
+    for (const w of walkers) if (w.pray && Math.hypot(w.obj.position.x - x, w.obj.position.z - z) < r + .25) return true;
     return false;
   }
 
@@ -653,6 +786,7 @@ export function buildCity(ctx) {
     }
     for (const w of walkers) {
       w.obj.visible = Math.hypot(w.obj.position.x - P.x, w.obj.position.z - P.z) < FAR;
+      if (w.pray) { w.obj.rotation.x = Math.sin(ts * 2.6 + w.ph) * .09; w.obj.userData.armL.rotation.x = -.9; continue; }
       if (w.vendor) { const u = w.obj.userData; u.armR.rotation.x = -.6 + Math.sin(ts * 2 + u.phase) * .5; u.head.rotation.y = Math.sin(ts * .7 + u.phase) * .7; continue; }
       if (!stepMover(w, dt, ts)) { w.path = [w.loop[w.k]]; w.k = (w.k + 1) % w.loop.length; }
       w.obj.position.y += .06;
@@ -702,7 +836,7 @@ export function buildCity(ctx) {
     const accel = s.heavy ? .9 : 2;
     s.v += (throttle * s.maxV - s.v) * Math.min(1, dt * accel * .5);
     if (Math.abs(throttle) < .05) s.v *= 1 - Math.min(1, dt * .4);
-    const a = s.g.rotation.y + turn * dt * (s.heavy ? .22 : .6) * Math.min(1, Math.abs(s.v) / 2 + .15) * Math.sign(s.v || 1);
+    const a = s.g.rotation.y + turn * dt * (s.heavy ? .4 : .6) * Math.min(1, Math.abs(s.v) / 2 + .3) * Math.sign(s.v || 1);
     const [fx, fz] = fwd(a), nx = s.g.position.x + fx * s.v * dt, nz = s.g.position.z + fz * s.v * dt;
     if (waterFree(s, nx, nz, a)) { s.g.position.x = nx; s.g.position.z = nz; s.g.rotation.y = a; }
     else if (waterFree(s, s.g.position.x, s.g.position.z, a)) { s.g.rotation.y = a; s.v *= .3; }
@@ -740,5 +874,5 @@ export function buildCity(ctx) {
     for (const [m, s, base = 0] of night) m.emissiveIntensity = base + (s - base) * k;
   }
 
-  return { populate, update, blocked, setNight, bounds: { B, ZS }, nearRide, sail, landing, cartSpot, shipSpot, ships, vehicles };
+  return { populate, update, blocked, setNight, bounds: { B, ZS }, nearRide, sail, landing, cartSpot, shipSpot, ships, vehicles, SYN_IN, HZ };
 }
