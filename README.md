@@ -73,7 +73,7 @@ Netlify, Vercel, S3, Nginx – פשוט מעלים את התיקייה כמו ש
 הגופנים (Frank Ruhl Libre, ‏Heebo, ‏PT Serif, ‏Rubik) מאוחסנים באתר עצמו, בתיקייה `fonts/`, ולא נטענים מ־Google. כך כתובות ה־IP של המבקרים לא נשלחות לצד שלישי. הקבצים לקוחים מ־Fontsource 5.3.0, ברישיון SIL Open Font License 1.1 (קובצי הרישיון נמצאים באותה תיקייה). הדפדפן מוריד רק את המשקלים ואת מערכות הכתב שהעמוד צריך.
 
 ## קרדיט ומקורות
-נבנה על ידי עמיתי דן ([LinkedIn](https://www.linkedin.com/in/amitay-dan-a63647aa)).
+נבנה על ידי אמיתי דן ([LinkedIn](https://www.linkedin.com/in/amitay-dan-a63647aa)).
 הנתונים: [NYC Marriage Index](https://www.nycmarriageindex.com/) מאת [Reclaim The Records](https://www.reclaimtherecords.org/), נחלת הכלל.
 קובצי המקור ב־Internet Archive: [1950–1995](https://archive.org/details/nycmarriageindex_1950-1995_data_sql) · [1996–2017](https://archive.org/details/nycmarriageindex_1996-2017_data_sql).
 האתר אינו קשור לעיריית ניו יורק או ל־Reclaim The Records.
