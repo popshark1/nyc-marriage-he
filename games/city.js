@@ -328,7 +328,7 @@ export function buildCity(ctx) {
   block(CURB, 35.5, .06, (HZ + ZS) / 2, .2, .12, ZS - HZ);
   solid(35.5, ZS, QX + 4, ZS + 2);                    // south end of the quay
   // wooden piers
-  const PIERS = [[52, 18], [70, 22], [88, 16]];
+  const PIERS = [[52, 18], [70, 22.5], [88, 16]];
   const plank = pixTex((g, n, r) => { for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { g.fillStyle = shade(y % 4 === 3 ? "#5a3f24" : "#8a6a45", .88 + r() * .2); g.fillRect(x, y, 1, 1); } }, 16, 133);
   for (const [z, L] of PIERS) {
     const m = new THREE.Mesh(new THREE.BoxGeometry(L, .2, 4), new THREE.MeshLambertMaterial({ map: plank }));
@@ -386,19 +386,55 @@ export function buildCity(ctx) {
     } else {
       add(W2 - .3, .12, len - .4, col("#6b4a2b"), 0, .25, 0);
     }
-    const s = { g, kind, base: g.position.clone(), ph: R() * 6 };
+    const SPEC = { steam: [7, 1.0], sail: [6, 1.0], tug: [6.5, 1.0], row: [3, .45] }[kind];
+    const s = { g, kind, len: len + (kind === "row" ? 0 : 1.2), W2, base: g.position.clone(), ph: R() * 6, v: 0, maxV: SPEC[0], lift: SPEC[1] };
     ships.push(s);
     return s;
   }
-  ship("steam", QX + 16, 61, 30, Math.PI / 2);
-  ship("sail", QX + 13, 79, 22, Math.PI / 2);
+  ship("steam", QX + 11.5, 61, 20, Math.PI / 2);
+  ship("sail", QX + 8.5, 95, 17, Math.PI / 2);
+  // RMS Titanic, moored at the end of the long pier
+  {
+    const L = 50, Wt = 8, g = new THREE.Group(); g.position.set(QX + 30, 0, 78); g.rotation.y = Math.PI / 2; scene.add(g);
+    const add = (w, h, d, mat, x, y, z, rx = 0) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat); m.position.set(x, y, z); m.rotation.x = rx; g.add(m); return m; };
+    const port = pixTex((gg, n) => { gg.fillStyle = "#141414"; gg.fillRect(0, 0, n, n); gg.fillStyle = "#d9cfa8"; gg.fillRect(3, 5, 3, 3); gg.fillRect(10, 5, 3, 3); }, 16, 151);
+    port.repeat.set(L / 2, 1);
+    const portLit = pixTex((gg, n) => { gg.fillStyle = "#000"; gg.fillRect(0, 0, n, n); gg.fillStyle = "#ffd27a"; gg.fillRect(3, 5, 3, 3); gg.fillRect(10, 5, 3, 3); }, 16, 152);
+    portLit.repeat.set(L / 2, 1);
+    const hullMat = litMat(port, portLit, .9);
+    add(Wt, 6, L, hullMat, 0, 1, 0);                                   // black hull with portholes
+    add(Wt * .6, 5, 5, col("#141414"), 0, 1.4, L / 2 + 2);             // bow
+    add(Wt * .3, 4.4, 2.4, col("#141414"), 0, 1.6, L / 2 + 4.8);
+    add(Wt + .06, 1.2, L + .1, col("#8f2a22"), 0, -1.4, 0);            // red below the waterline
+    add(Wt + .08, .5, L + .12, col("#f2efe6"), 0, 3.85, 0);             // white sheer strake
+    add(Wt - .3, .12, L - .4, col("#b48a5a"), 0, 4.05, 0);              // deck
+    add(Wt - 1.2, 2, L * .66, col("#f4f1e8"), 0, 5.1, -L * .04);       // superstructure
+    for (let i = 0; i < 18; i++) add(Wt - 1.15, .45, .7, col("#2c3846"), 0, 5.3, -L * .3 + i * L * .033);
+    add(Wt - 2, 1.6, L * .5, col("#f4f1e8"), 0, 6.9, -L * .05);
+    add(Wt - 2.6, 1.3, 3.4, col("#f4f1e8"), 0, 8.2, L * .2);            // bridge
+    for (let i = 0; i < 4; i++) {                                      // four buff funnels with black tops
+      const fz = L * .17 - i * L * .115;
+      add(1.9, 6.4, 1.9, col("#d9a441"), 0, 10.8, fz, -.12);
+      add(1.95, 1.2, 1.95, col("#151515"), 0, 14.3, fz - .42, -.12);
+    }
+    for (const mz of [L * .42, -L * .43]) add(.3, 16, .3, WOOD, 0, 11, mz);
+    for (let i = 0; i < 8; i++) for (const sx of [-1, 1]) add(.9, .6, 2.6, col("#f8f8f2"), sx * (Wt / 2 - .7), 7.95, -L * .24 + i * 3.4);   // lifeboats
+    const nc = document.createElement("canvas"); nc.width = 256; nc.height = 48;
+    const ng = nc.getContext("2d"); ng.fillStyle = "#141414"; ng.fillRect(0, 0, 256, 48); ng.fillStyle = "#e8dcb4"; ng.font = "bold 30px Georgia, serif"; ng.textAlign = "center"; ng.fillText("TITANIC", 128, 34);
+    const nt = new THREE.CanvasTexture(nc); nt.colorSpace = THREE.SRGBColorSpace;
+    for (const sx of [-1, 1]) { const nm = new THREE.Mesh(new THREE.PlaneGeometry(5, .95), new THREE.MeshLambertMaterial({ map: nt })); nm.position.set(sx * (Wt / 2 + .03), 3.1, L / 2 - 3); nm.rotation.y = sx * Math.PI / 2; g.add(nm); }
+    ships.push({ g, kind: "titanic", len: L + 6, W2: Wt, base: g.position.clone(), ph: 0, v: 0, maxV: 8, lift: 4.1, heavy: true });
+    block(WOOD, QX + 14, 2.1, 73.1, 1.2, .12, 4.6, -.75, 0, 0);             // gangway up from the long pier
+  }
+  // an iceberg far out at sea
+  for (const [x, y, z, s] of [[172, 2, -64, 9], [176, 6, -60, 6], [168, 4, -58, 5], [174, 9, -63, 3]]) block(col("#eef6fb"), x, y, z, s, s * 1.4, s);
   for (const [x, z] of [[QX + 3, 56.5], [QX + 4, 66], [QX + 2.6, 84.5], [QX + 6, 94]]) {
-    const b = ship("row", x, z, 3.2, Math.PI / 2 + (R() - .5) * .4); b.g.scale.set(.45, .5, 1);
+    const b = ship("row", x, z, 3.2, Math.PI / 2 + (R() - .5) * .4); b.g.scale.set(.45, .5, 1); b.W2 *= .45;
   }
   const tug = ship("tug", 0, 0, 8, 0); tug.loop = true;
   // the Statue of Liberty, far out in the harbour
   {
-    const g = new THREE.Group(); g.position.set(110, 0, 66); g.rotation.y = -Math.PI / 2; scene.add(g);
+    const g = new THREE.Group(); g.position.set(112, 0, 30); g.rotation.y = -Math.PI / 2; scene.add(g);
     const add = (w, h, d, mat, x, y, z, rz = 0) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat); m.position.set(x, y, z); m.rotation.z = rz; g.add(m); };
     const G = col("#6fa58f"), S = col("#b9b2a2");
     add(14, 2, 14, col("#5f7a4a"), 0, .5, 0);
@@ -591,12 +627,12 @@ export function buildCity(ctx) {
     harbour(dt, ts);
     if ((update.n = (update.n || 0) + 1) % 10 === 0) for (const s of signs) s.visible = Math.hypot(s.position.x - P.x, s.position.z - P.z) < FAR;
     for (const v of vehicles) {
-      v.g.visible = Math.hypot(v.g.position.x - P.x, v.g.position.z - P.z) < FAR;
+      v.g.visible = v.ridden || Math.hypot(v.g.position.x - P.x, v.g.position.z - P.z) < FAR;
       // stop for anyone in the road ahead
       const p = v.g.position, a = v.g.rotation.y, fx = Math.sin(a), fz = Math.cos(a);
       let stop = false;
       const ahead = (x, z, near) => { const dx = x - p.x, dz = z - p.z, f = dx * fx + dz * fz, s = Math.abs(dx * fz - dz * fx); return f > 0 && f < near && s < 1.7; };
-      if (ahead(P.x, P.z, 4.2)) stop = true;
+      if (!v.ridden && ahead(P.x, P.z, 4.2)) stop = true;
       for (const o of vehicles) if (o !== v) {
         const q = o.g.position, oa = o.g.rotation.y;
         if (ahead(q.x, q.z, 5.5) || o.back.some(b => ahead(q.x + Math.sin(oa) * b, q.z + Math.cos(oa) * b, 5.5))) stop = true;
@@ -626,12 +662,12 @@ export function buildCity(ctx) {
   function harbour(dt, ts) {
     waterTex.offset.x = (ts * .02) % 1; waterTex.offset.y = (ts * .013) % 1;
     for (const s of ships) {
-      if (s.loop) {                                       // the tug goes round the harbour
-        const a = ts * .05 + 1.2, x = 88 + Math.cos(a) * 8, z = 60 + Math.sin(a) * 30;
-        s.g.position.set(x, 0, z); s.g.rotation.y = Math.atan2(-Math.sin(a) * 8, Math.cos(a) * 30);
+      if (s.loop && !s.driven) {                          // the tug goes round the harbour
+        const a = ts * .07 + 1.2, x = 92 + Math.cos(a) * 9, z = 4 + Math.sin(a) * 12;
+        s.g.position.set(x, 0, z); s.g.rotation.y = Math.atan2(-Math.sin(a) * 9, Math.cos(a) * 12);
       }
-      s.g.position.y = Math.sin(ts * .8 + s.ph) * .08 - (s.kind === "row" ? .25 : 0);
-      s.g.rotation.z = Math.sin(ts * .6 + s.ph) * (s.kind === "row" ? .05 : .015);
+      s.g.position.y = Math.sin(ts * .8 + s.ph) * (s.heavy ? .03 : .08) - (s.kind === "row" ? .25 : 0);
+      s.g.rotation.z = Math.sin(ts * .6 + s.ph) * (s.kind === "row" ? .05 : s.heavy ? .004 : .015);
     }
     for (const b of birds) {
       const a = ts * b.sp + b.ph;
@@ -640,9 +676,69 @@ export function buildCity(ctx) {
     }
   }
 
+  // ---------------------------------------------------------------- riding: ships you can sail, carriages you can ride
+  const fwd = a => [Math.sin(a), Math.cos(a)];
+  function shipDist(s, x, z) {                        // distance from a point to the ship's hull rectangle
+    const [fx, fz] = fwd(s.g.rotation.y), dx = x - s.g.position.x, dz = z - s.g.position.z;
+    const along = dx * fx + dz * fz, side = dx * fz - dz * fx;
+    return Math.hypot(Math.max(0, Math.abs(along) - s.len / 2), Math.max(0, Math.abs(side) - s.W2 / 2));
+  }
+  const PIERRECTS = PIERS.map(([z, L]) => [QX - .5, z - 2, QX + L, z + 2]);
+  const ISLAND = [112, 30, 9.5];
+  function waterFree(s, x, z, a) {                    // can the ship's hull sit here?
+    const [fx, fz] = fwd(a), n = Math.max(2, Math.ceil(s.len / 4)), r = .25;
+    for (let i = 0; i <= n; i++) for (const side of [-s.W2 / 2, 0, s.W2 / 2]) {
+      const t = -s.len / 2 + s.len * i / n, px = x + fx * t + fz * side, pz = z + fz * t - fx * side;
+      if (px - r < (pz > HZ - 1 ? QX + .3 : B + .5)) return false;                     // the quay and the shore
+      if (px + r > 230 || pz - r < -150 || pz + r > 220) return false;
+      for (const [x0, z0, x1, z1] of PIERRECTS) if (px + r > x0 && px - r < x1 && pz + r > z0 && pz - r < z1) return false;
+      if (Math.hypot(px - ISLAND[0], pz - ISLAND[1]) < ISLAND[2] + r) return false;
+      for (const o of ships) if (o !== s && shipDist(o, px, pz) < r) return false;
+    }
+    return true;
+  }
+  function sail(s, throttle, turn, dt) {
+    s.driven = true;
+    const accel = s.heavy ? .9 : 2;
+    s.v += (throttle * s.maxV - s.v) * Math.min(1, dt * accel * .5);
+    if (Math.abs(throttle) < .05) s.v *= 1 - Math.min(1, dt * .4);
+    const a = s.g.rotation.y + turn * dt * (s.heavy ? .22 : .6) * Math.min(1, Math.abs(s.v) / 2 + .15) * Math.sign(s.v || 1);
+    const [fx, fz] = fwd(a), nx = s.g.position.x + fx * s.v * dt, nz = s.g.position.z + fz * s.v * dt;
+    if (waterFree(s, nx, nz, a)) { s.g.position.x = nx; s.g.position.z = nz; s.g.rotation.y = a; }
+    else if (waterFree(s, s.g.position.x, s.g.position.z, a)) { s.g.rotation.y = a; s.v *= .3; }
+    else s.v = 0;
+  }
+  // where to step off a ship: the nearest bit of quay or pier, if it is close enough
+  function landing(s) {
+    let best = null, bd = 1e9;
+    const spots = [];
+    for (let z = HZ + 1; z < ZS - 1; z += 1) spots.push([QX - .9, z]);
+    for (const [z, L] of PIERS) for (let x = QX; x < QX + L - .6; x += 1) { spots.push([x, z - 1.3]); spots.push([x, z + 1.3]); }
+    for (const [z, L] of PIERS) spots.push([QX + L - .8, z]);
+    for (const p of spots) { const d = shipDist(s, p[0], p[1]); if (d < bd) { bd = d; best = p; } }
+    return bd < 5 ? best : null;
+  }
+  function nearRide(x, z) {
+    let best = null, bd = 2.6;
+    for (const s of ships) { const d = shipDist(s, x, z); if (d < bd) { bd = d; best = { type: "ship", ref: s }; } }
+    for (const v of vehicles) {
+      const p = v.g.position, [fx, fz] = fwd(v.g.rotation.y);
+      for (const b of v.back) { const d = Math.hypot(p.x + fx * b - x, p.z + fz * b - z) - 1; if (d < bd) { bd = d; best = { type: "cart", ref: v }; } }
+    }
+    return best;
+  }
+  function cartSpot(v) {                              // where you sit, and where you step down
+    const p = v.g.position, [fx, fz] = fwd(v.g.rotation.y), b = v.back[0];
+    return { x: p.x + fx * b, z: p.z + fz * b, rx: fz, rz: -fx };
+  }
+  function shipSpot(s) {
+    const [fx, fz] = fwd(s.g.rotation.y), back = s.kind === "titanic" ? -s.len * .18 : s.kind === "row" ? -.4 : -s.len * .3;
+    return { x: s.g.position.x + fx * back, z: s.g.position.z + fz * back, y: s.lift + s.g.position.y };
+  }
+
   function setNight(k) {
     for (const [m, s, base = 0] of night) m.emissiveIntensity = base + (s - base) * k;
   }
 
-  return { populate, update, blocked, setNight, bounds: { B, ZS } };
+  return { populate, update, blocked, setNight, bounds: { B, ZS }, nearRide, sail, landing, cartSpot, shipSpot, ships, vehicles };
 }

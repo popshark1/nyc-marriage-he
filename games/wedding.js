@@ -1,8 +1,8 @@
 // Wedding hide-and-seek — a small blocky (voxel-style) 3D game.
 // All textures are generated in code; no external assets.
-import * as THREE from "./lib/three.module.min.js?v=202611281648";
-import { buildCity } from "./city.js?v=202611281648";
-import { TUNES, nf, wavBlob, LOOP_SECONDS } from "./klezmer.js?v=202611281648";
+import * as THREE from "./lib/three.module.min.js?v=202611281659";
+import { buildCity } from "./city.js?v=202611281659";
+import { TUNES, nf, wavBlob, LOOP_SECONDS } from "./klezmer.js?v=202611281659";
 
 // ------------------------------------------------------------------ i18n
 const STR = {
@@ -21,6 +21,7 @@ const STR = {
     rabbi: "רב", storyR: "אתה הרב! החתן והכלה התחבאו שניהם בגן, והחופה מתעכבת. מצא את שניהם – כל מי שתמצא ימתין לך ליד החופה.", foundOneG: "מצאת את החתן! הוא ממתין ליד החופה. עכשיו מצא את הכלה", foundOneB: "מצאת את הכלה! היא ממתינה ליד החופה. עכשיו מצא את החתן", foundBoth: "מצאת את החתן והכלה תוך {t} שניות", tipR: "טיפ: חפשו מאחורי העוגה, העצים והבמה, ובין האורחים. במצב קל, המד מראה כמה חם ביחס למי שעוד מתחבא", subR: "או היו הרב, ומצאו את שניהם!",
     cityHi: "ברוכים הבאים לעיר – ניו יורק, 1910",
     viewThird: "מצלמה: מאחור", viewFirst: "מצלמה: עיניים",
+    boardShip: "עלו לספינה", boardTitanic: "עלו לטיטאניק", boardCart: "עלו לכרכרה", boardTram: "עלו לחשמלית", leave: "רדו", sailHelp: "W/S – מהירות · A/D – הגה · E – לרדת ליד רציף", sailHelpTouch: "הג׳ויסטיק: קדימה – מהירות, הצידה – הגה", rideHelp: "הכרכרה יוצאת לסיבוב בעיר. אפשר לרדת בכל רגע", cantLeave: "התקרבו לרציף או למזח כדי לרדת",
     home: "חזרה לאתר", fledG: "החתן ברח ממך!", fledB: "הכלה ברחה ממך!", music: "מוזיקה", musicNote: "מוזיקה: לחנים מקוריים בסגנון כליזמר (פריילעכס ובולגר)", rabbiHint: "הרב: „נדמה לי שראיתי {who} ליד {place}…”", whoG: "את החתן", whoB: "את הכלה", sound: "צלילים", menu: "תפריט", tip: "טיפ: לכו אל הרב שמתחת לחופה והוא ייתן לכם רמז. חפשו גם מאחורי העוגה, העצים והבמה, ובין האורחים",
   },
   en: {
@@ -38,6 +39,7 @@ const STR = {
     rabbi: "Rabbi", storyR: "You're the rabbi! The bride and groom are both hiding in the garden and the ceremony is running late. Find them both — each one you find will wait for you by the chuppah.", foundOneG: "You found the groom! He's waiting by the chuppah. Now find the bride", foundOneB: "You found the bride! She's waiting by the chuppah. Now find the groom", foundBoth: "You found the bride and the groom in {t} seconds", tipR: "Tip: look behind the cake, the trees and the stage, and among the guests. On Easy, the meter shows how close you are to whoever is still hiding", subR: "Or be the rabbi and find them both!",
     cityHi: "Welcome to the city — New York, 1910",
     viewThird: "View: behind", viewFirst: "View: eyes",
+    boardShip: "Board the ship", boardTitanic: "Board the Titanic", boardCart: "Ride the carriage", boardTram: "Ride the streetcar", leave: "Get off", sailHelp: "W/S – speed · A/D – steer · E – get off by a quay", sailHelpTouch: "Joystick: forward for speed, sideways to steer", rideHelp: "The carriage takes you round the city. Get off any time", cantLeave: "Come alongside a quay or pier to get off",
     home: "Back to the site", fledG: "The groom ran away!", fledB: "The bride ran away!", music: "Music", musicNote: "Music: original klezmer-style tunes (a freylekhs and a bulgar)", rabbiHint: "Rabbi: “I think I saw {who} near {place}…”", whoG: "the groom", whoB: "the bride", sound: "Sound", menu: "Menu", tip: "Tip: walk up to the rabbi under the chuppah for a hint. Also look behind the cake, the trees, the stage and among the guests",
   },
   yi: {
@@ -55,6 +57,7 @@ const STR = {
     rabbi: "רבֿ", storyR: "דו ביסט דער רבֿ! דער חתן און די כּלה האָבן זיך ביידע באַהאַלטן אינעם גאָרטן, און די חופּה פֿאַרשפּעטיקט זיך. געפֿין זיי ביידע – ווער דו געפֿינסט וועט וואַרטן בײַ דער חופּה.", foundOneG: "דו האָסט געפֿונען דעם חתן! ער וואַרט בײַ דער חופּה. איצט געפֿין די כּלה", foundOneB: "דו האָסט געפֿונען די כּלה! זי וואַרט בײַ דער חופּה. איצט געפֿין דעם חתן", foundBoth: "דו האָסט געפֿונען דעם חתן און די כּלה אין {t} סעקונדעס", tipR: "עצה: זוכט הינטערן טאָרט, די ביימער און די בינע, און צווישן די געסט", subR: "אָדער זײַט דער רבֿ און געפֿינט זיי ביידע!",
     cityHi: "ברוך־הבא אין שטאָט – ניו־יאָרק, 1910",
     viewThird: "קוק: פֿון הינטן", viewFirst: "קוק: אויגן",
+    boardShip: "אַרויף אויף דער שיף", boardTitanic: "אַרויף אויף דער טיטאַניק", boardCart: "פֿאָרט מיט דער קאַרעטע", boardTram: "פֿאָרט מיטן טראַמווײַ", leave: "אַראָפּ", sailHelp: "W/S – גיכקייט · A/D – רודער · E – אַראָפּ לעבן ברעג", sailHelpTouch: "דזשויסטיק: פֿאָרויס – גיכקייט, אין דער זײַט – רודער", rideHelp: "די קאַרעטע פֿירט אײַך אַרום דער שטאָט. מע קען אַראָפּ ווען מע וויל", cantLeave: "קומט צו צום ברעג אָדער צום פּיר כּדי אַראָפּצוגיין",
     home: "צוריק צום וועבזײַטל", fledG: "דער חתן איז אַנטלאָפֿן!", fledB: "די כּלה איז אַנטלאָפֿן!", music: "מוזיק", musicNote: "מוזיק: אָריגינעלע ניגונים אין קלעזמער־סטיל (אַ פֿריילעכס און אַ בולגאַר)", rabbiHint: "דער רבֿ: „מיר דאַכט זיך, אַז איך האָב געזען {who} לעבן {place}…“", whoG: "דעם חתן", whoB: "די כּלה", sound: "קלאַנגען", menu: "מעניו", tip: "עצה: גייט צום רבֿ אונטער דער חופּה, ער וועט אײַך געבן אַ רמז. קוקט אויך הינטער דעם טאָרט, די ביימער, די בינע און צווישן די געסט",
   },
   fr: {
@@ -72,6 +75,7 @@ const STR = {
     rabbi: "Rabbin", storyR: "Vous êtes le rabbin ! Les mariés se cachent tous les deux dans le jardin et la cérémonie prend du retard. Trouvez-les — chacun attendra près de la houppa.", foundOneG: "Vous avez trouvé le marié ! Il attend près de la houppa. Trouvez maintenant la mariée", foundOneB: "Vous avez trouvé la mariée ! Elle attend près de la houppa. Trouvez maintenant le marié", foundBoth: "Vous avez trouvé les mariés en {t} secondes", tipR: "Astuce : cherchez derrière le gâteau, les arbres et la scène, et parmi les invités. En mode facile, la jauge indique si vous approchez de celui qui se cache encore", subR: "Ou jouez le rabbin et trouvez-les tous les deux !",
     cityHi: "Bienvenue en ville — New York, 1910",
     viewThird: "Vue : derrière", viewFirst: "Vue : yeux",
+    boardShip: "Monter à bord", boardTitanic: "Monter à bord du Titanic", boardCart: "Monter dans la calèche", boardTram: "Monter dans le tramway", leave: "Descendre", sailHelp: "W/S – vitesse · A/D – barre · E – descendre près d’un quai", sailHelpTouch: "Joystick : en avant pour la vitesse, sur le côté pour la barre", rideHelp: "La calèche vous fait faire le tour de la ville. Descendez quand vous voulez", cantLeave: "Approchez d’un quai ou d’une jetée pour descendre",
     home: "Retour au site", fledG: "Le marié s'est enfui !", fledB: "La mariée s'est enfuie !", music: "Musique", musicNote: "Musique : airs originaux dans le style klezmer (un freylekhs et un bulgar)", rabbiHint: "Le rabbin : « Il me semble avoir vu {who} près de {place}… »", whoG: "le marié", whoB: "la mariée", sound: "Son", menu: "Menu", tip: "Astuce : allez voir le rabbin sous la houppa pour un indice. Regardez aussi derrière le gâteau, les arbres, la scène et parmi les invités",
   },
   ru: {
@@ -91,6 +95,7 @@ const STR = {
     rabbi: "Раввин", storyR: "Вы раввин! Жених и невеста оба спрятались в саду, и церемония задерживается. Найдите обоих — каждый найденный будет ждать у хупы.", foundOneG: "Вы нашли жениха! Он ждёт у хупы. Теперь найдите невесту", foundOneB: "Вы нашли невесту! Она ждёт у хупы. Теперь найдите жениха", foundBoth: "Вы нашли жениха и невесту за {t} сек.", tipR: "Совет: ищите за тортом, деревьями и сценой, и среди гостей. На лёгком уровне шкала показывает, насколько вы близко к тому, кто ещё прячется", subR: "Или сыграйте раввина и найдите обоих!",
     cityHi: "Добро пожаловать в город — Нью-Йорк, 1910",
     viewThird: "Вид: сзади", viewFirst: "Вид: глазами",
+    boardShip: "Подняться на корабль", boardTitanic: "Подняться на «Титаник»", boardCart: "Прокатиться в карете", boardTram: "Сесть в конку", leave: "Сойти", sailHelp: "W/S – скорость · A/D – руль · E – сойти у причала", sailHelpTouch: "Джойстик: вперёд – скорость, в сторону – руль", rideHelp: "Карета везёт вас по городу. Сойти можно в любой момент", cantLeave: "Подойдите к причалу или пирсу, чтобы сойти",
     home: "Назад на сайт", music: "Музыка", musicNote: "Музыка: оригинальные мелодии в стиле клезмер (фрейлехс и булгар)", sound: "Звуки", menu: "Меню",
     tip: "Совет: подойдите к раввину под хупой — он даст подсказку. Ищите также за тортом, деревьями, сценой и среди гостей",
   },
@@ -151,7 +156,7 @@ const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPrefer
 renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
 const scene = new THREE.Scene();
 scene.background = new THREE.Color("#9fd3ff");
-scene.fog = new THREE.Fog("#cfe8ff", 24, 85);
+scene.fog = new THREE.Fog("#cfe8ff", 26, 110);
 const camera = new THREE.PerspectiveCamera(72, 1, 0.05, 120);
 const hemi = new THREE.HemisphereLight("#dff1ff", "#4c7a3a", 1.15); scene.add(hemi);
 const sun = new THREE.DirectionalLight("#fff3d6", 1.6); sun.position.set(18, 30, 10); scene.add(sun);
@@ -472,12 +477,12 @@ function poseMe(now, dt) {
   const show = !!meBody && (state === "play" || (state === "won" && cer.phase === "found"));
   if (!meBody) return; meBody.visible = show; hands.visible = show && !view3; if (!show) return;
   const fx = -Math.sin(P.yaw), fz = -Math.cos(P.yaw), u = meBody.userData;
-  const third = view3 && viewCam.dist > .9;           // squeezed against a wall: back to your own eyes
+  const third = (view3 && viewCam.dist > .9) || !!P.ride;   // squeezed against a wall: back to your own eyes; aboard: always seen from behind
   for (const c of u.headParts) c.visible = third;
   u.armL.visible = u.armR.visible = third;
   hands.visible = show && !third;
   const back = third ? 0 : .3;
-  meBody.position.set(P.x - fx * back, P.moving ? Math.abs(Math.sin(P.bob)) * .03 : 0, P.z - fz * back);
+  meBody.position.set(P.x - fx * back, (P.lift || 0) + (P.moving ? Math.abs(Math.sin(P.bob)) * .03 : 0), P.z - fz * back);
   meBody.rotation.y = P.yaw + Math.PI;
   const k = Math.min(1, dt * 10), to = (o, ax, v) => { o.rotation[ax] += (v - o.rotation[ax]) * k; };
   const armScale = Math.min(1, .45 + camera.aspect * .4);          // slimmer arms on a narrow phone screen
@@ -501,6 +506,55 @@ function poseMe(now, dt) {
   const hold = -.85;
   to(u.armL, "x", role === "rabbi" ? hold : -.12 - sw * .45); to(u.armR, "x", role === "bride" ? hold : -.12 + sw * .45);
   to(u.armL, "z", role === "rabbi" ? .3 : .06); to(u.armR, "z", role === "bride" ? -.3 : -.06);
+}
+// ------------------------------------------------------------------ riding: sail a ship, or ride a carriage
+P.ride = null; P.lift = 0;
+let actFor = null, actT = 0;
+function rideLabel(r) {
+  if (!r) return "";
+  const k = r.type === "ship" ? (r.ref.kind === "titanic" ? "boardTitanic" : "boardShip") : (r.ref.kind === "tram" ? "boardTram" : "boardCart");
+  return T(k);
+}
+function updateAct(now) {
+  if (now < actT) return; actT = now + 200;
+  const b = $("#actBtn");
+  if (state !== "play") { b.hidden = true; return; }
+  if (P.ride) { b.hidden = false; b.textContent = T("leave") + (touch ? "" : " (E)"); actFor = P.ride; return; }
+  actFor = city.nearRide(P.x, P.z);
+  b.hidden = !actFor; if (actFor) b.textContent = rideLabel(actFor) + (touch ? "" : " (E)");
+}
+function act() {
+  if (state !== "play") return;
+  if (P.ride) {                                           // step off
+    const r = P.ride;
+    if (r.type === "ship") {
+      const at = city.landing(r.ref);
+      if (!at) { showMsg(T("cantLeave"), 3000); return; }
+      r.ref.v = 0; P.x = at[0]; P.z = at[1];
+    } else {
+      const c = city.cartSpot(r.ref);
+      let ok = false;
+      for (const sd of [2.6, -2.6, 3.6, -3.6]) { const x = c.x + c.rx * sd, z = c.z + c.rz * sd; if (!collides(x, z)) { P.x = x; P.z = z; ok = true; break; } }
+      if (!ok) { showMsg(T("cantLeave"), 2500); return; }
+      r.ref.ridden = false;
+    }
+    P.ride = null; P.lift = 0; actT = 0; return;
+  }
+  const r = city.nearRide(P.x, P.z);
+  if (!r) return;
+  P.ride = r; actT = 0;
+  if (r.type === "cart") { r.ref.ridden = true; showMsg(T("rideHelp"), 3500); }
+  else { r.ref.v = 0; showMsg(T(touch ? "sailHelpTouch" : "sailHelp"), 4000); }
+}
+function ride(fx, fz, dt) {
+  const r = P.ride;
+  if (r.type === "ship") {
+    city.sail(r.ref, Math.max(-.4, Math.min(1, fz)), -fx, dt);
+    const sp = city.shipSpot(r.ref); P.x = sp.x; P.z = sp.z; P.lift = sp.y;
+    P.yaw = r.ref.g.rotation.y + Math.PI; P.moving = false;
+  } else {
+    const sp = city.cartSpot(r.ref); P.x = sp.x; P.z = sp.z; P.lift = 0; P.yaw = r.ref.g.rotation.y + Math.PI;
+  }
 }
 // everyone who is hiding: the partner, or – when you play the rabbi – both the groom and the bride
 let hiders = [];
@@ -670,7 +724,7 @@ const gardenPeople = () => [...seatedPeople, ...idlers, ...hora, ...wanderers.ma
 const keys = new Set();
 addEventListener("keydown", e => { keys.add(e.code); if (["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "Space"].includes(e.code)) e.preventDefault(); });
 addEventListener("keyup", e => keys.delete(e.code));
-addEventListener("keydown", e => { if (e.code === "KeyV" && state === "play") toggleView(); });
+addEventListener("keydown", e => { if (e.code === "KeyV" && state === "play") toggleView(); if (e.code === "KeyE" && !e.repeat) act(); });
 const touch = matchMedia("(pointer: coarse)").matches;
 let dragging = false, lastX = 0, lastY = 0;
 const LOOK = 0.0035;
@@ -864,6 +918,7 @@ $("#sound").onclick = () => { soundOn = !soundOn; store.set("wed_sound", soundOn
 const toggleMusic = () => { musicOn = !musicOn; store.set("wed_music", musicOn ? "on" : "off"); ac(); if (musicOn && state !== "menu") startMusic(); else stopMusic(); applyLang(); };
 $("#music").onclick = toggleMusic; $("#musicHud").onclick = toggleMusic;
 $("#viewBtn").onclick = e => { e.stopPropagation(); toggleView(); };
+$("#actBtn").addEventListener("pointerdown", e => { e.stopPropagation(); e.preventDefault(); act(); });
 $("#startBtn").onclick = startGame;
 $("#againBtn").onclick = () => { $("#win").hidden = true; startGame(); };
 $("#menuBtn").onclick = () => { if (document.pointerLockElement) document.exitPointerLock(); resetCeremony(); state = "menu"; if (meBody) { meBody.visible = false; hands.visible = false; } $("#menu").hidden = false; $("#hud").hidden = true; };
@@ -876,6 +931,8 @@ function startGame() {
   setupHiders();
   makeMe();
   P.inCity = false;
+  if (P.ride && P.ride.type === "cart") P.ride.ref.ridden = false;
+  P.ride = null; P.lift = 0;
   rabbi.visible = role !== "rabbi";                     // when you are the rabbi, he is you
   rabbiCool = 0; rabbiTalk = 0;
   $("#who").hidden = role !== "rabbi";
@@ -1132,6 +1189,7 @@ function frame() {
   }
   updateWanderers(dt, ts);
   city.update(dt, ts, P, stepMover);
+  updateAct(now);
   {                                                       // far out in the city, the garden's guests are behind buildings
     const away = state === "play" && (Math.abs(P.x) > 36 || P.z > 40 || P.z < -36);
     if (away !== gardenHidden) { gardenHidden = away; for (const g of gardenPeople()) g.visible = !away; }
@@ -1147,6 +1205,7 @@ function frame() {
     if (keys.has("ArrowLeft")) P.yaw += 2.2 * dt;
     if (keys.has("ArrowRight")) P.yaw -= 2.2 * dt;
     if (joy.id !== null) { fx += joy.dx; fz += -joy.dy; }
+    if (P.ride) { ride(fx, fz, dt); fx = fz = 0; }
     const m = Math.hypot(fx, fz);
     P.moving = m > 0;
     if (!P.inCity && (Math.abs(P.x) > 24.6 || Math.abs(P.z) > 24.6)) { P.inCity = true; showMsg(T("cityHi"), 4500); }
@@ -1237,6 +1296,7 @@ function frame() {
   }
 
   poseMe(now, dt);
+  if (meBody && P.ride && P.ride.type === "cart") meBody.visible = false;   // you are inside the carriage
   // camera
   const bob = state === "play" ? Math.sin(P.bob) * .04 : 0;
   camera.position.set(P.x, 1.62 + bob, P.z);
@@ -1253,6 +1313,14 @@ function frame() {
     camera.position.set(P.x - fx * D * Math.cos(P.pitch * .6), Math.max(.5, up + bob * .5), P.z - fz * D * Math.cos(P.pitch * .6));
     camera.lookAt(P.x + fx * 2.5, 1.35 + Math.tan(P.pitch) * 2.5, P.z + fz * 2.5);
   } else viewCam.dist = view3 ? 3.4 : viewCam.dist;
+  if (P.ride && state === "play") {                       // riding: follow the ship or the carriage from behind
+    const o = P.ride.ref.g, a = o.rotation.y, fx = Math.sin(a), fz = Math.cos(a);
+    const s = P.ride.ref, ship = P.ride.type === "ship";
+    const D = ship ? s.len * .55 + 8 : 8.5, H = ship ? (s.lift || 1) + 4.5 + s.len * .2 : 4;
+    const side = ship ? D * .45 : 0;                     // a three-quarter view shows the whole ship
+    camera.position.set(o.position.x - fx * D + fz * side, H, o.position.z - fz * D - fx * side);
+    camera.lookAt(o.position.x + fx * 6, ship ? (s.lift || 1) + 1 : 1.6, o.position.z + fz * 6);
+  }
   if (ceremonyCam) { camera.position.copy(cam.p); camera.lookAt(cam.l); }
   if (state === "menu") {                                // slow orbit behind the menu
     const a = ts * .08;
@@ -1283,4 +1351,4 @@ function portrait(cv, r) {
 document.querySelectorAll(".pick canvas, .whoc").forEach(cv => portrait(cv, cv.dataset.role));
 applyLang();
 requestAnimationFrame(frame);
-window.__wedding = { get state() { return state; }, get draws() { return renderer.info.render.calls; }, cer, skipCeremony, win: () => win(), P, get partner() { return partner; }, get hiders() { return hiders; }, SPOTS, collides, staticHit, findPath, music, wanderers, RABBI, LMARKS };
+window.__wedding = { get state() { return state; }, city, act, get draws() { return renderer.info.render.calls; }, cer, skipCeremony, win: () => win(), P, get partner() { return partner; }, get hiders() { return hiders; }, SPOTS, collides, staticHit, findPath, music, wanderers, RABBI, LMARKS };

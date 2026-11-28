@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>מחבואים בחתונה</title>
 <meta name="description" content="Wedding Hide & Seek — a small blocky 3D mini-game: the bride and groom hide from each other among the wedding guests.">
-<link href="../fonts/fonts.css?v=202611281648" rel="stylesheet">
+<link href="../fonts/fonts.css?v=202611281659" rel="stylesheet">
 <style>
 :root{--ink:#14213d;--paper:#f7f3ea;--gold:#b8873b;--gold2:#e9d3a6;--line:#e4dccb}
 *{box-sizing:border-box}
@@ -66,6 +66,8 @@ a.back{color:var(--ink);font-size:14px}
 #who[hidden]{display:none}
 .whoc{width:24px;height:31px;image-rendering:pixelated;opacity:.35;filter:grayscale(1);transition:opacity .3s,filter .3s}
 .whoc.got{opacity:1;filter:none}
+#actBtn{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);font:inherit;font-weight:700;font-size:17px;padding:10px 22px;cursor:pointer;background:rgba(184,135,59,.95);color:#14213d;border:3px solid #14213d;box-shadow:3px 3px 0 rgba(20,33,61,.6);z-index:3}
+#actBtn[hidden]{display:none}
 #fade{position:fixed;inset:0;background:#05070f;opacity:0;pointer-events:none;transition:opacity .5s;z-index:4}
 #fade.on{opacity:1}
 #cap{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);text-align:center;color:#f7f3ea;text-shadow:0 2px 8px rgba(0,0,0,.8);z-index:5;pointer-events:none;width:min(92vw,720px)}
@@ -132,6 +134,7 @@ a.back{color:var(--ink);font-size:14px}
   <div id="joy" hidden><div id="knob"></div></div>
 </div>
 
+<button class="chip act" id="actBtn" hidden></button>
 <div id="fade"></div>
 <div id="cap" hidden><div id="capT"></div><div id="capS"></div></div>
 
@@ -148,6 +151,6 @@ a.back{color:var(--ink);font-size:14px}
 </div>
 
 <noscript>JavaScript / WebGL required.</noscript>
-<script type="module" src="wedding.js?v=202611281648"></script>
+<script type="module" src="wedding.js?v=202611281659"></script>
 </body>
 </html>
