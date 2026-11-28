@@ -1,8 +1,8 @@
 // Wedding hide-and-seek — a small blocky (voxel-style) 3D game.
 // All textures are generated in code; no external assets.
-import * as THREE from "./lib/three.module.min.js?v=202611281114";
-import { buildCity } from "./city.js?v=202611281114";
-import { TUNES, nf, wavBlob, LOOP_SECONDS } from "./klezmer.js?v=202611281114";
+import * as THREE from "./lib/three.module.min.js?v=202611281632";
+import { buildCity } from "./city.js?v=202611281632";
+import { TUNES, nf, wavBlob, LOOP_SECONDS } from "./klezmer.js?v=202611281632";
 
 // ------------------------------------------------------------------ i18n
 const STR = {
@@ -314,17 +314,19 @@ function person(o) {
   const head = new THREE.Mesh(new THREE.BoxGeometry(.5, .5, .5), headM); head.position.y = 1.55; g.add(head);
   // head faces +z (the box's +z face is index 4)
   const C = o.glow ? glow : col;
-  const body = new THREE.Mesh(new THREE.BoxGeometry(.56, .7, .3), C(top)); body.position.y = 1.0; g.add(body);
+  const sl = o.slim ? .82 : 1;                          // slim: a narrower build
+  const body = new THREE.Mesh(new THREE.BoxGeometry(.56 * sl, .7, .3 * (o.slim ? .9 : 1)), C(top)); body.position.y = 1.0; g.add(body);
   const mkLimb = (w, h, d, c, x, y) => {
     const pivot = new THREE.Group(); pivot.position.set(x, y, 0);
     const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), C(c)); m.position.y = -h / 2; pivot.add(m); g.add(pivot); return pivot;
   };
-  const armL = mkLimb(.18, .66, .2, o.sleeve || top, -.37, 1.33), armR = mkLimb(.18, .66, .2, o.sleeve || top, .37, 1.33);
-  armL.children[0].add(at(new THREE.Mesh(new THREE.BoxGeometry(.17, .14, .19), col(skin)), 0, -.38, 0));
-  armR.children[0].add(at(new THREE.Mesh(new THREE.BoxGeometry(.17, .14, .19), col(skin)), 0, -.38, 0));
+  const aw = o.slim ? .15 : .18, ax = .37 * (o.slim ? .86 : 1);
+  const armL = mkLimb(aw, .66, aw + .02, o.sleeve || top, -ax, 1.33), armR = mkLimb(aw, .66, aw + .02, o.sleeve || top, ax, 1.33);
+  armL.children[0].add(at(new THREE.Mesh(new THREE.BoxGeometry(aw - .01, .14, aw + .01), col(skin)), 0, -.38, 0));
+  armR.children[0].add(at(new THREE.Mesh(new THREE.BoxGeometry(aw - .01, .14, aw + .01), col(skin)), 0, -.38, 0));
   let legL, legR;
   if (o.dress) {
-    const skirt = new THREE.Mesh(new THREE.BoxGeometry(o.dressW || .8, .66, o.dressW || .6), C(o.dress)); skirt.position.y = .33; g.add(skirt);
+    const skirt = new THREE.Mesh(new THREE.BoxGeometry(o.dressW || .8, .66, o.dressD || o.dressW || .6), C(o.dress)); skirt.position.y = .33; g.add(skirt);
   } else {
     legL = mkLimb(.24, .66, .26, legs, -.14, .66); legR = mkLimb(.24, .66, .26, legs, .14, .66);
     for (const l of [legL, legR]) l.children[0].add(at(new THREE.Mesh(new THREE.BoxGeometry(.25, .1, .3), col("#1b1b1b")), 0, -.3, .02));
@@ -424,7 +426,7 @@ const START = { x: 0, z: -11.2, yaw: Math.PI };
 let role = null, partner = null, partnerSpot = -1, difficulty = store.get("wed_diff") || "easy";
 const P = { x: START.x, z: START.z, yaw: START.yaw, pitch: -0.05, bob: 0 };
 const makeGroom = () => person({ skin: GROOM_PAL.s, top: "#1c1f2b", legs: "#1c1f2b", kippah: "#ffffff", tie: true, headMats: headMats(GROOM_HEAD, GROOM_PAL, 31) });
-const makeBride = () => person({ skin: BRIDE_PAL.s, top: "#fbfaf6", dress: "#fbfaf6", dressW: 1.0, veil: true, bride: true, sleeve: "#fbfaf6", glow: true,
+const makeBride = () => person({ skin: BRIDE_PAL.s, top: "#fbfaf6", dress: "#fbfaf6", dressW: .7, dressD: .5, slim: true, veil: true, bride: true, sleeve: "#fbfaf6", glow: true,
                                  bun: true, necklace: "#f4efe0", headMats: headMats(BRIDE_HEAD, BRIDE_PAL, 41) });
 function makePartner(r) {
   if (partner) scene.remove(partner);

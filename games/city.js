@@ -91,9 +91,9 @@ export function buildCity(ctx) {
   }
   const B = 47.5, ZS = 101.5;                      // city bounds
   // cobbles everywhere outside the garden
-  plane(cobbleDraw, 5, -B, -B, B, -24.5, 0, 2); plane(cobbleDraw, 6, -B, 24.5, B, ZS, 0, 2);
+  plane(cobbleDraw, 5, -B, -B, B, -24.5, 0, 2); plane(cobbleDraw, 6, -B, 24.5, 46, ZS, 0, 2);
   plane(cobbleDraw, 7, -B, -24.5, -24.5, 24.5, 0, 2); plane(cobbleDraw, 8, 24.5, -24.5, B, 24.5, 0, 2);
-  const far = new THREE.Mesh(new THREE.PlaneGeometry(420, 420), col("#6b8f55")); far.rotation.x = -Math.PI / 2; far.position.y = -.03; scene.add(far);
+  const far = new THREE.Mesh(new THREE.PlaneGeometry(256, 420), col("#6b8f55")); far.rotation.x = -Math.PI / 2; far.position.set(46 - 128, -.03, 0); scene.add(far);
   // sidewalks: a ring round every block
   function sidewalkRing(x0, z0, x1, z1, w = 2.5) {
     const y = .06;
@@ -103,13 +103,14 @@ export function buildCity(ctx) {
     block(CURB, (x0 + x1) / 2, .06, z0 - w, x1 - x0 + 2 * w + .2, .12, .2); block(CURB, (x0 + x1) / 2, .06, z1 + w, x1 - x0 + 2 * w + .2, .12, .2);
     block(CURB, x0 - w, .06, (z0 + z1) / 2, .2, .12, z1 - z0 + 2 * w); block(CURB, x1 + w, .06, (z0 + z1) / 2, .2, .12, z1 - z0 + 2 * w);
   }
-  const OUT = [[-B, -B, B, -35.5, "s"], [-B, -35.5, -35.5, ZS, "e"], [35.5, -35.5, B, ZS, "w"], [-35.5, 89.5, 35.5, ZS, "n"]];
+  const HZ = 38;                                     // the harbour: east of the side street, south of here
+  const OUT = [[-B, -B, B, -35.5, "s"], [-B, -35.5, -35.5, ZS, "e"], [35.5, -35.5, B, HZ, "w"], [-35.5, 89.5, 35.5, ZS, "n"]];
   const IN = [[-24.5, 35.5, -5.5, 55.5], [5.5, 35.5, 24.5, 55.5], [-24.5, 66.5, -5.5, 78.5], [5.5, 66.5, 24.5, 78.5]];
   sidewalkRing(-24.5, -24.5, 24.5, 24.5);          // round the garden
   for (const [x0, z0, x1, z1] of IN) sidewalkRing(x0, z0, x1, z1);
   // inner edges of the outer rows
   plane(flagDraw, 15, -35.5, -35.5, 35.5, -33, .06, 2); plane(flagDraw, 16, -35.5, -33, -33, 89.5, .06, 2);
-  plane(flagDraw, 17, 33, -33, 35.5, 89.5, .06, 2); plane(flagDraw, 18, -33, 87, 33, 89.5, .06, 2);
+  plane(flagDraw, 17, 33, -33, 35.5, HZ, .06, 2); plane(flagDraw, 20, 33, HZ, 35.5, 89.5, .06, 2); plane(flagDraw, 18, -33, 87, 33, 89.5, .06, 2);
   block(CURB, 0, .06, -33, 66, .12, .2); block(CURB, -33, .06, 28, .2, .12, 122); block(CURB, 33, .06, 28, .2, .12, 122); block(CURB, 0, .06, 87, 66, .12, .2);
   // streetcar rails along the main street
   for (const x of [-2.1, -.9, .9, 2.1]) block(IRON, x, .03, 58.5, .08, .05, 53);
@@ -199,9 +200,10 @@ export function buildCity(ctx) {
     solid(x0, z0, x1, z1);
   }
   streetRow("x", -35.5, 1, -35.5, 35.5, 11, 4, 6, { shop: false });                 // north row (behind the garden)
-  streetRow("z", -35.5, 1, -35.5, 89.5, 11, 4, 6, { shop: true });                  // west row
-  streetRow("z", 35.5, -1, -35.5, 89.5, 11, 4, 6, { shop: true });                  // east row
+  streetRow("z", -35.5, 1, -35.5, 89.5, 11, 4, 6, { shop: true, skip: [50, 72] });  // west row, leaving room for the church
+  streetRow("z", 35.5, -1, -35.5, HZ, 11, 4, 6, { shop: true });                    // east row, up to the harbour
   streetRow("x", 89.5, -1, -35.5, 35.5, 11, 4, 6, { shop: true, skip: [-10, 10] }); // south row, leaving room for the synagogue
+  streetRow("x", HZ, 1, 35.5, B, 8, 3, 4, { shop: false });                         // the last houses before the quay
   for (const [x0, z0, x1, z1] of OUT) { block(ROOF, (x0 + x1) / 2, 4, (z0 + z1) / 2, x1 - x0 - 2, 8, z1 - z0 - 2); solid(x0, z0, x1, z1); }
 
   // ---------------------------------------------------------------- the synagogue at the end of the main street
@@ -309,6 +311,144 @@ export function buildCity(ctx) {
   for (const x of [-19, -12.5, 12.5, 19]) for (const y of [7.6, 10.6]) {
     block(col("#d8d2c2"), x, y, 61, .03, .03, 11);
     for (let z = 56.8; z < 65.5; z += .75 + R() * .9) block(col(pick(CLOTH)), x, y - .4, z, .05, .7 + R() * .3, .5 + R() * .25);
+  }
+
+
+  // ---------------------------------------------------------------- the harbour on the east side
+  const ships = [], birds = [];
+  const QX = 46;                                      // quay edge
+  const waterTex = pixTex((g, n, r) => { for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { const v = r(); g.fillStyle = v < .08 ? "#8fb9d6" : shade("#2f5f86", .85 + r() * .25); g.fillRect(x, y, 1, 1); } }, 16, 131);
+  waterTex.repeat.set(140, 140);
+  const water = new THREE.Mesh(new THREE.PlaneGeometry(560, 560), new THREE.MeshLambertMaterial({ map: waterTex }));
+  water.rotation.x = -Math.PI / 2; water.position.set(QX + 280, -.45, 30); scene.add(water);
+  // the quay: flagstones, a stone edge, bollards
+  plane(flagDraw, 19, 35.5, HZ, QX, ZS, .06, 2);
+  block(col("#7d786d"), QX - .3, -.25, (HZ + ZS) / 2, .6, .7, ZS - HZ);
+  for (let z = HZ + 2; z < ZS; z += 4) { if ([52, 70, 88].some(pz => Math.abs(z - pz) < 2.6)) continue; block(IRON, QX - .55, .3, z, .3, .5, .3); block(IRON, QX - .55, .58, z, .42, .08, .42); solid(QX - .75, z - .2, QX - .35, z + .2); }
+  block(CURB, 35.5, .06, (HZ + ZS) / 2, .2, .12, ZS - HZ);
+  solid(35.5, ZS, QX + 4, ZS + 2);                    // south end of the quay
+  // wooden piers
+  const PIERS = [[52, 18], [70, 22], [88, 16]];
+  const plank = pixTex((g, n, r) => { for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { g.fillStyle = shade(y % 4 === 3 ? "#5a3f24" : "#8a6a45", .88 + r() * .2); g.fillRect(x, y, 1, 1); } }, 16, 133);
+  for (const [z, L] of PIERS) {
+    const m = new THREE.Mesh(new THREE.BoxGeometry(L, .2, 4), new THREE.MeshLambertMaterial({ map: plank }));
+    m.position.set(QX + L / 2, -.02, z); scene.add(m);
+    for (let x = QX + 1.5; x < QX + L; x += 3) for (const dz of [-1.8, 1.8]) block(WOOD, x, -.6, z + dz, .3, 1.4, .3);
+    for (let x = QX + 3; x < QX + L; x += 5) for (const dz of [-1.75, 1.75]) block(IRON, x, .25, z + dz, .22, .4, .22);
+  }
+  // water: everything east of the quay that is not a pier
+  let z0 = HZ;
+  for (const [z, L] of PIERS) { solid(QX, z0, QX + 300, z - 2); solid(QX + L, z - 2, QX + 300, z + 2); z0 = z + 2; }
+  solid(QX, z0, QX + 300, ZS);
+  // cargo on the quay, a crane and a harbour office
+  for (let i = 0; i < 16; i++) {
+    const x = 37.5 + R() * 6, z = HZ + 3 + R() * (ZS - HZ - 8);
+    if (PIERS.some(([pz]) => Math.abs(z - pz) < 2.6)) continue;
+    const big = R() < .4;
+    if (R() < .5) { block(MAT.barrel, x, .5, z, .7, .9, .7); solid(x - .35, z - .35, x + .35, z + .35); }
+    else { block(WOOD, x, big ? .6 : .35, z, big ? 1.2 : .7, big ? 1.2 : .7, big ? 1.2 : .7); solid(x - .6, z - .6, x + .6, z + .6); }
+  }
+  {
+    const cx = 44, cz = 61;                            // wooden derrick crane
+    block(WOOD, cx, 4, cz, .5, 8, .5); block(WOOD, cx + 3, 7.2, cz, 6.5, .35, .35, 0, 0, -.35);
+    block(IRON, cx + 5.6, 5.2, cz, .04, 3.6, .04); block(WOOD, cx + 5.6, 3.2, cz, .9, .6, .9);
+    solid(cx - .3, cz - .3, cx + .3, cz + .3);
+    // harbour office with a sign
+    building("z", 35.5, -1, 92, ZS, 7, 2, { mat: facades[4], tank: false }); solid(35.5, 92, 42.5, ZS);
+    const sm = new THREE.Mesh(new THREE.BoxGeometry(.1, .7, 5.5), signMat("HARBOUR MASTER", "האַוון", "#14243d")); sm.position.set(35.3, 6.4, 96.7); scene.add(sm); signs.push(sm);
+  }
+  // ships
+  function ship(kind, x, z, len, heading = 0) {
+    const g = new THREE.Group(); g.position.set(x, 0, z); g.rotation.y = heading; scene.add(g);
+    const add = (w, h, d, mat, px, py, pz) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat); m.position.set(px, py, pz); g.add(m); return m; };
+    const hullC = kind === "steam" ? "#1d1d22" : kind === "tug" ? "#7a2e22" : "#4a3020";
+    const W2 = kind === "steam" ? 5 : kind === "tug" ? 2.6 : 3.6;
+    add(W2, 2.2, len, col(hullC), 0, -.2, 0);
+    add(W2 * .7, 1.6, 2, col(hullC), 0, 0, len / 2 + .6);          // bow
+    add(W2 + .1, .3, len + .1, col(kind === "steam" ? "#a8322a" : "#d9cfb6"), 0, -1.05, 0);   // waterline stripe
+    add(W2 - .2, .1, len - .2, col("#a07850"), 0, .92, 0);         // deck
+    if (kind === "steam") {
+      add(W2 - 1.4, 2.4, len * .45, col("#efe9dc"), 0, 2.1, -len * .05);
+      for (let i = 0; i < 7; i++) add(W2 - 1.35, .45, .5, col("#2c3846"), 0, 2.4, -len * .05 - len * .2 + i * len * .065);
+      add(W2 - 1.8, 1.2, len * .25, col("#efe9dc"), 0, 3.9, -len * .05);
+      for (const fz of [-len * .1, len * .08]) { add(1.1, 3.4, 1.1, col("#c9a227"), 0, 5.2, fz); add(1.15, .7, 1.15, col("#151515"), 0, 7.2, fz); }
+      for (const mz of [len * .38, -len * .38]) add(.25, 9, .25, WOOD, 0, 5, mz);
+    } else if (kind === "sail") {
+      for (const [mz, h] of [[len * .28, 13], [-len * .05, 15], [-len * .33, 11]]) {
+        add(.3, h, .3, WOOD, 0, h / 2 + .9, mz);
+        for (const yy of [h * .45, h * .7, h * .9]) { add(W2 * 1.4, .18, .18, WOOD, 0, yy, mz); add(W2 * 1.3, .45, .4, col("#e9e1cc"), 0, yy - .3, mz); }
+      }
+      add(.2, .2, 5, WOOD, 0, 2.6, len / 2 + 3, 0);              // bowsprit
+      add(W2 - .4, 1.2, 3.5, col("#5a3a22"), 0, 1.5, -len / 2 + 2);
+    } else if (kind === "tug") {
+      add(W2 - .8, 1.6, len * .45, col("#efe9dc"), 0, 1.7, 0);
+      add(.8, 2.6, .8, col("#151515"), 0, 3.4, -len * .12);
+    } else {
+      add(W2 - .3, .12, len - .4, col("#6b4a2b"), 0, .25, 0);
+    }
+    const s = { g, kind, base: g.position.clone(), ph: R() * 6 };
+    ships.push(s);
+    return s;
+  }
+  ship("steam", QX + 16, 61, 30, Math.PI / 2);
+  ship("sail", QX + 13, 79, 22, Math.PI / 2);
+  for (const [x, z] of [[QX + 3, 56.5], [QX + 4, 66], [QX + 2.6, 84.5], [QX + 6, 94]]) {
+    const b = ship("row", x, z, 3.2, Math.PI / 2 + (R() - .5) * .4); b.g.scale.set(.45, .5, 1);
+  }
+  const tug = ship("tug", 0, 0, 8, 0); tug.loop = true;
+  // the Statue of Liberty, far out in the harbour
+  {
+    const g = new THREE.Group(); g.position.set(110, 0, 66); g.rotation.y = -Math.PI / 2; scene.add(g);
+    const add = (w, h, d, mat, x, y, z, rz = 0) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat); m.position.set(x, y, z); m.rotation.z = rz; g.add(m); };
+    const G = col("#6fa58f"), S = col("#b9b2a2");
+    add(14, 2, 14, col("#5f7a4a"), 0, .5, 0);
+    add(9, 10, 9, S, 0, 6, 0); add(7, 6, 7, S, 0, 14, 0);
+    add(4.2, 13, 3.4, G, 0, 23.5, 0); add(5.2, 2.5, 4.2, G, 0, 18, 0);
+    add(2.6, 3, 2.6, G, 0, 31.5, 0);
+    for (let i = -2; i <= 2; i++) add(.35, 1.8, .35, G, i * .65, 33.6, 0, i * .28);
+    add(1.2, 8, 1.2, G, 1.9, 33, 0, -.12);
+    const torch = new THREE.MeshLambertMaterial({ color: "#f3c552", emissive: "#ffb43a", emissiveIntensity: .3 }); night.push([torch, 1.6, .3]);
+    add(1.4, 1.6, 1.4, torch, 2.4, 37.6, 0);
+    add(1.6, 2.4, .6, G, -2.4, 26, 1.6);                       // the tablet
+  }
+  // seagulls
+  for (let i = 0; i < 7; i++) {
+    const g = new THREE.Group(); scene.add(g);
+    const b = new THREE.Mesh(new THREE.BoxGeometry(.18, .16, .5), col("#f4f4f0")); g.add(b);
+    const wings = [-1, 1].map(sx => { const p = new THREE.Group(); p.position.x = sx * .08; const w = new THREE.Mesh(new THREE.BoxGeometry(.6, .04, .26), col("#e8e8e2")); w.position.x = sx * .3; p.add(w); g.add(p); return p; });
+    birds.push({ g, wings, r: 6 + R() * 14, cx: QX + 8 + R() * 20, cz: 50 + R() * 40, y: 7 + R() * 6, sp: .25 + R() * .25, ph: R() * 6 });
+  }
+
+  // ---------------------------------------------------------------- a church on the west side
+  {
+    const zc = 61, fx = -35.5;                          // facade faces the west side street (+x)
+    const stone = col("#a69f92"), dark = col("#7f786c");
+    block(stone, fx - 8, 5.5, zc, 16, 11, 11);                     // nave
+    block(dark, fx - 8, 11.6, zc, 16.4, 1.2, 12);                  // roof
+    block(dark, fx - 8, 12.8, zc, 16.2, 1.2, 8);
+    block(dark, fx - 8, 13.9, zc, 16, 1, 4);
+    // pointed stained-glass windows
+    const glass = (lit) => pixTex((g, n, r) => {
+      for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { g.fillStyle = lit ? "#000" : shade("#a69f92", .9 + r() * .15); g.fillRect(x, y, 1, 1); }
+      const C2 = ["#b8323a", "#2f5aa8", "#e3b341", "#3f8a4a", "#7a3fa0"];
+      for (let y = 2; y < 15; y++) for (let x = 5; x < 11; x++) {
+        if (y < 5 && Math.abs(x - 7.5) > (y - 1) * .9) continue;
+        g.fillStyle = (x === 5 || x === 10 || y === 14) ? (lit ? "#000" : "#3a332b") : (lit ? "#ffd69a" : C2[(x + y * 3) % C2.length]);
+        g.fillRect(x, y, 1, 1);
+      }
+    }, 16, 141);
+    const GL = litMat(glass(false), glass(true), .9);
+    for (let i = 0; i < 4; i++) for (const s of [-1, 1]) block(GL, fx - 3 - i * 3.6, 5, zc + s * 5.56, 2.4, 5, .12);
+    block(GL, fx + .06, 6.5, zc - 3.3, .12, 5, 2.2); block(GL, fx + .06, 6.5, zc + 3.3, .12, 5, 2.2);
+    // bell tower and spire at the front
+    block(stone, fx - 1.8, 10, zc, 4, 20, 4.4);
+    for (let f = 0; f < 3; f++) block(GL, fx + .26, 12.5 + f * 2.6, zc, .12, 2, 1.8);
+    block(dark, fx - 1.8, 20.2, zc, 4.6, .5, 5);
+    cones.push([fx - 1.8, 26, zc, 3.2, 11, 4]);
+    block(col("#e3c26b"), fx - 1.8, 32.6, zc, .2, 2.2, .2); block(col("#e3c26b"), fx - 1.8, 33.1, zc, .2, .2, 1.1);   // cross
+    // doors and steps
+    block(col("#4a2e1a"), fx + .27, 1.7, zc, .12, 3.2, 2.2);
+    for (let s = 0; s < 3; s++) block(col("#bdb4a3"), fx + .7 + (2 - s) * .45, .1 + s * .2, zc, .9, .2, 5 - s * .6);
   }
 
   // instanced tanks and roofs
@@ -421,6 +561,13 @@ export function buildCity(ctx) {
       p.position.set(a[0] + (b[0] - a[0]) * t, 0, a[1] + (b[1] - a[1]) * t);
       walkers.push({ obj: p, path: [], loop: pts, k: 1, speed: kid ? 1.7 : .9 + R() * .5 });
     }
+    // dockworkers and sailors on the quay
+    for (let i = 0; i < 5; i++) {
+      const p = c2.person({ top: pick(["#2f3a4a", "#3d3328", "#1f2a44", "#5a5a5a"]), legs: "#2b2b2b", kippah: R() < .6 ? pick(["#22324a", "#3a3026"]) : null, hat: null });
+      const x = 38.5 + R() * 4, pts = [[x, HZ + 2], [x, ZS - 3]]; if (R() < .5) pts.reverse();
+      p.position.set(x, 0, HZ + 4 + R() * 50);
+      walkers.push({ obj: p, path: [], loop: pts, k: 0, speed: .9 + R() * .4 });
+    }
     // pushcart vendors
     for (const [x, z] of carts.filter((_, i) => i % 2 === 0)) {
       const p = c2.person({ top: pick(COATS), legs: "#2b2b2b", kippah: pick(["#3a3026", "#2b2b2b"]), beard: R() < .5 ? "#5a4a3a" : null });
@@ -441,6 +588,7 @@ export function buildCity(ctx) {
 
   const FAR = 44;                                   // beyond this, buildings hide them anyway: skip drawing
   function update(dt, ts, P, stepMover) {
+    harbour(dt, ts);
     if ((update.n = (update.n || 0) + 1) % 10 === 0) for (const s of signs) s.visible = Math.hypot(s.position.x - P.x, s.position.z - P.z) < FAR;
     for (const v of vehicles) {
       v.g.visible = Math.hypot(v.g.position.x - P.x, v.g.position.z - P.z) < FAR;
@@ -472,6 +620,23 @@ export function buildCity(ctx) {
       if (w.vendor) { const u = w.obj.userData; u.armR.rotation.x = -.6 + Math.sin(ts * 2 + u.phase) * .5; u.head.rotation.y = Math.sin(ts * .7 + u.phase) * .7; continue; }
       if (!stepMover(w, dt, ts)) { w.path = [w.loop[w.k]]; w.k = (w.k + 1) % w.loop.length; }
       w.obj.position.y += .06;
+    }
+  }
+
+  function harbour(dt, ts) {
+    waterTex.offset.x = (ts * .02) % 1; waterTex.offset.y = (ts * .013) % 1;
+    for (const s of ships) {
+      if (s.loop) {                                       // the tug goes round the harbour
+        const a = ts * .05 + 1.2, x = 88 + Math.cos(a) * 8, z = 60 + Math.sin(a) * 30;
+        s.g.position.set(x, 0, z); s.g.rotation.y = Math.atan2(-Math.sin(a) * 8, Math.cos(a) * 30);
+      }
+      s.g.position.y = Math.sin(ts * .8 + s.ph) * .08 - (s.kind === "row" ? .25 : 0);
+      s.g.rotation.z = Math.sin(ts * .6 + s.ph) * (s.kind === "row" ? .05 : .015);
+    }
+    for (const b of birds) {
+      const a = ts * b.sp + b.ph;
+      b.g.position.set(b.cx + Math.cos(a) * b.r, b.y + Math.sin(ts * .7 + b.ph) * .6, b.cz + Math.sin(a) * b.r);
+      b.g.rotation.y = -a; b.wings.forEach((w, i) => w.rotation.z = (i ? -1 : 1) * Math.sin(ts * 9 + b.ph) * .5);
     }
   }
 
