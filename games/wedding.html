@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>מחבואים בחתונה</title>
 <meta name="description" content="Wedding Hide & Seek — a small blocky 3D mini-game: the bride and groom hide from each other among the wedding guests.">
-<link href="../fonts/fonts.css?v=202611281632" rel="stylesheet">
+<link href="../fonts/fonts.css?v=202611281639" rel="stylesheet">
 <style>
 :root{--ink:#14213d;--paper:#f7f3ea;--gold:#b8873b;--gold2:#e9d3a6;--line:#e4dccb}
 *{box-sizing:border-box}
@@ -106,7 +106,7 @@ a.back{color:var(--ink);font-size:14px}
 
 <div id="hud" hidden>
   <div class="hudbar">
-    <span style="display:flex;gap:6px"><button class="chip" id="menuBtn" data-t="menu"></button><button class="chip" id="musicHud" title="♪">♪</button></span>
+    <span style="display:flex;gap:6px"><button class="chip" id="menuBtn" data-t="menu"></button><button class="chip" id="musicHud" title="♪">♪</button><button class="chip" id="viewBtn" title="V"></button></span>
     <div class="chip" id="time">0:00</div>
     <div class="chip" id="who" hidden><canvas class="whoc" id="who_groom" width="28" height="36" data-role="groom"></canvas><canvas class="whoc" id="who_bride" width="28" height="36" data-role="bride"></canvas></div>
     <div class="chip" id="heat"><span id="heatLbl"></span><div class="bar"><div id="heatFill"></div></div></div>
@@ -132,6 +132,6 @@ a.back{color:var(--ink);font-size:14px}
 </div>
 
 <noscript>JavaScript / WebGL required.</noscript>
-<script type="module" src="wedding.js?v=202611281632"></script>
+<script type="module" src="wedding.js?v=202611281639"></script>
 </body>
 </html>

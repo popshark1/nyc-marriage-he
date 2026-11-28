@@ -1,8 +1,8 @@
 // Wedding hide-and-seek — a small blocky (voxel-style) 3D game.
 // All textures are generated in code; no external assets.
-import * as THREE from "./lib/three.module.min.js?v=202611281632";
-import { buildCity } from "./city.js?v=202611281632";
-import { TUNES, nf, wavBlob, LOOP_SECONDS } from "./klezmer.js?v=202611281632";
+import * as THREE from "./lib/three.module.min.js?v=202611281639";
+import { buildCity } from "./city.js?v=202611281639";
+import { TUNES, nf, wavBlob, LOOP_SECONDS } from "./klezmer.js?v=202611281639";
 
 // ------------------------------------------------------------------ i18n
 const STR = {
@@ -20,6 +20,7 @@ const STR = {
     procession: "ההורים של שני הצדדים מלווים את החתן והכלה אל החופה", skip: "לחיצה לדילוג",
     rabbi: "רב", storyR: "אתה הרב! החתן והכלה התחבאו שניהם בגן, והחופה מתעכבת. מצא את שניהם – כל מי שתמצא ימתין לך ליד החופה.", foundOneG: "מצאת את החתן! הוא ממתין ליד החופה. עכשיו מצא את הכלה", foundOneB: "מצאת את הכלה! היא ממתינה ליד החופה. עכשיו מצא את החתן", foundBoth: "מצאת את החתן והכלה תוך {t} שניות", tipR: "טיפ: חפשו מאחורי העוגה, העצים והבמה, ובין האורחים. במצב קל, המד מראה כמה חם ביחס למי שעוד מתחבא", subR: "או היו הרב, ומצאו את שניהם!",
     cityHi: "ברוכים הבאים לעיר – ניו יורק, 1910",
+    viewThird: "מצלמה: מאחור", viewFirst: "מצלמה: עיניים",
     home: "חזרה לאתר", fledG: "החתן ברח ממך!", fledB: "הכלה ברחה ממך!", music: "מוזיקה", musicNote: "מוזיקה: לחנים מקוריים בסגנון כליזמר (פריילעכס ובולגר)", rabbiHint: "הרב: „נדמה לי שראיתי {who} ליד {place}…”", whoG: "את החתן", whoB: "את הכלה", sound: "צלילים", menu: "תפריט", tip: "טיפ: לכו אל הרב שמתחת לחופה והוא ייתן לכם רמז. חפשו גם מאחורי העוגה, העצים והבמה, ובין האורחים",
   },
   en: {
@@ -36,6 +37,7 @@ const STR = {
     procession: "Both sets of parents walk the groom and the bride to the chuppah", skip: "Tap to skip",
     rabbi: "Rabbi", storyR: "You're the rabbi! The bride and groom are both hiding in the garden and the ceremony is running late. Find them both — each one you find will wait for you by the chuppah.", foundOneG: "You found the groom! He's waiting by the chuppah. Now find the bride", foundOneB: "You found the bride! She's waiting by the chuppah. Now find the groom", foundBoth: "You found the bride and the groom in {t} seconds", tipR: "Tip: look behind the cake, the trees and the stage, and among the guests. On Easy, the meter shows how close you are to whoever is still hiding", subR: "Or be the rabbi and find them both!",
     cityHi: "Welcome to the city — New York, 1910",
+    viewThird: "View: behind", viewFirst: "View: eyes",
     home: "Back to the site", fledG: "The groom ran away!", fledB: "The bride ran away!", music: "Music", musicNote: "Music: original klezmer-style tunes (a freylekhs and a bulgar)", rabbiHint: "Rabbi: “I think I saw {who} near {place}…”", whoG: "the groom", whoB: "the bride", sound: "Sound", menu: "Menu", tip: "Tip: walk up to the rabbi under the chuppah for a hint. Also look behind the cake, the trees, the stage and among the guests",
   },
   yi: {
@@ -52,6 +54,7 @@ const STR = {
     procession: "די עלטערן פֿון ביידע צדדים פֿירן דעם חתן און די כּלה צו דער חופּה", skip: "דריקט צו איבערשפּרינגען",
     rabbi: "רבֿ", storyR: "דו ביסט דער רבֿ! דער חתן און די כּלה האָבן זיך ביידע באַהאַלטן אינעם גאָרטן, און די חופּה פֿאַרשפּעטיקט זיך. געפֿין זיי ביידע – ווער דו געפֿינסט וועט וואַרטן בײַ דער חופּה.", foundOneG: "דו האָסט געפֿונען דעם חתן! ער וואַרט בײַ דער חופּה. איצט געפֿין די כּלה", foundOneB: "דו האָסט געפֿונען די כּלה! זי וואַרט בײַ דער חופּה. איצט געפֿין דעם חתן", foundBoth: "דו האָסט געפֿונען דעם חתן און די כּלה אין {t} סעקונדעס", tipR: "עצה: זוכט הינטערן טאָרט, די ביימער און די בינע, און צווישן די געסט", subR: "אָדער זײַט דער רבֿ און געפֿינט זיי ביידע!",
     cityHi: "ברוך־הבא אין שטאָט – ניו־יאָרק, 1910",
+    viewThird: "קוק: פֿון הינטן", viewFirst: "קוק: אויגן",
     home: "צוריק צום וועבזײַטל", fledG: "דער חתן איז אַנטלאָפֿן!", fledB: "די כּלה איז אַנטלאָפֿן!", music: "מוזיק", musicNote: "מוזיק: אָריגינעלע ניגונים אין קלעזמער־סטיל (אַ פֿריילעכס און אַ בולגאַר)", rabbiHint: "דער רבֿ: „מיר דאַכט זיך, אַז איך האָב געזען {who} לעבן {place}…“", whoG: "דעם חתן", whoB: "די כּלה", sound: "קלאַנגען", menu: "מעניו", tip: "עצה: גייט צום רבֿ אונטער דער חופּה, ער וועט אײַך געבן אַ רמז. קוקט אויך הינטער דעם טאָרט, די ביימער, די בינע און צווישן די געסט",
   },
   fr: {
@@ -68,6 +71,7 @@ const STR = {
     procession: "Les parents des deux familles accompagnent le marié et la mariée jusqu’à la houppa", skip: "Toucher pour passer",
     rabbi: "Rabbin", storyR: "Vous êtes le rabbin ! Les mariés se cachent tous les deux dans le jardin et la cérémonie prend du retard. Trouvez-les — chacun attendra près de la houppa.", foundOneG: "Vous avez trouvé le marié ! Il attend près de la houppa. Trouvez maintenant la mariée", foundOneB: "Vous avez trouvé la mariée ! Elle attend près de la houppa. Trouvez maintenant le marié", foundBoth: "Vous avez trouvé les mariés en {t} secondes", tipR: "Astuce : cherchez derrière le gâteau, les arbres et la scène, et parmi les invités. En mode facile, la jauge indique si vous approchez de celui qui se cache encore", subR: "Ou jouez le rabbin et trouvez-les tous les deux !",
     cityHi: "Bienvenue en ville — New York, 1910",
+    viewThird: "Vue : derrière", viewFirst: "Vue : yeux",
     home: "Retour au site", fledG: "Le marié s'est enfui !", fledB: "La mariée s'est enfuie !", music: "Musique", musicNote: "Musique : airs originaux dans le style klezmer (un freylekhs et un bulgar)", rabbiHint: "Le rabbin : « Il me semble avoir vu {who} près de {place}… »", whoG: "le marié", whoB: "la mariée", sound: "Son", menu: "Menu", tip: "Astuce : allez voir le rabbin sous la houppa pour un indice. Regardez aussi derrière le gâteau, les arbres, la scène et parmi les invités",
   },
   ru: {
@@ -86,6 +90,7 @@ const STR = {
     procession: "Родители с обеих сторон ведут жениха и невесту к хупе", skip: "Нажмите, чтобы пропустить",
     rabbi: "Раввин", storyR: "Вы раввин! Жених и невеста оба спрятались в саду, и церемония задерживается. Найдите обоих — каждый найденный будет ждать у хупы.", foundOneG: "Вы нашли жениха! Он ждёт у хупы. Теперь найдите невесту", foundOneB: "Вы нашли невесту! Она ждёт у хупы. Теперь найдите жениха", foundBoth: "Вы нашли жениха и невесту за {t} сек.", tipR: "Совет: ищите за тортом, деревьями и сценой, и среди гостей. На лёгком уровне шкала показывает, насколько вы близко к тому, кто ещё прячется", subR: "Или сыграйте раввина и найдите обоих!",
     cityHi: "Добро пожаловать в город — Нью-Йорк, 1910",
+    viewThird: "Вид: сзади", viewFirst: "Вид: глазами",
     home: "Назад на сайт", music: "Музыка", musicNote: "Музыка: оригинальные мелодии в стиле клезмер (фрейлехс и булгар)", sound: "Звуки", menu: "Меню",
     tip: "Совет: подойдите к раввину под хупой — он даст подсказку. Ищите также за тортом, деревьями, сценой и среди гостей",
   },
@@ -440,8 +445,7 @@ function makeMe() {
   meBody = role === "groom" ? makeGroom() : role === "bride" ? makeBride()
     : person({ skin: "#f1c9a5", hair: "#bdbdbd", top: "#151515", sleeve: "#151515", dress: "#151515", dressW: .74, book: true, tallit: true });
   const u = meBody.userData;
-  for (const c of meBody.children) if (c !== u.armL && c !== u.armR && c !== u.legL && c !== u.legR && c.position.y > 1.25) c.visible = false;
-  u.armL.visible = u.armR.visible = false;            // the arms you see are the ones in front of the camera
+  meBody.userData.headParts = meBody.children.filter(c => c !== u.armL && c !== u.armR && c !== u.legL && c !== u.legR && c.position.y > 1.25);
   meBody.visible = false;
   // first-person arms, held in front of the camera like in any 3D game
   if (hands) camera.remove(hands);
@@ -459,11 +463,21 @@ function makeMe() {
   }
   hands.visible = false;
 }
+// camera: from behind (you see yourself walk) or through your own eyes
+let view3 = store.get("wed_view") !== "1";
+const viewCam = { dist: 3.4 };
+function updateViewBtn() { const b = $("#viewBtn"); if (b) b.textContent = T(view3 ? "viewThird" : "viewFirst"); }
+function toggleView() { view3 = !view3; store.set("wed_view", view3 ? "3" : "1"); updateViewBtn(); }
 function poseMe(now, dt) {
   const show = !!meBody && (state === "play" || (state === "won" && cer.phase === "found"));
-  if (!meBody) return; meBody.visible = show; hands.visible = show; if (!show) return;
+  if (!meBody) return; meBody.visible = show; hands.visible = show && !view3; if (!show) return;
   const fx = -Math.sin(P.yaw), fz = -Math.cos(P.yaw), u = meBody.userData;
-  meBody.position.set(P.x - fx * .3, P.moving ? Math.abs(Math.sin(P.bob)) * .03 : 0, P.z - fz * .3);
+  const third = view3 && viewCam.dist > .9;           // squeezed against a wall: back to your own eyes
+  for (const c of u.headParts) c.visible = third;
+  u.armL.visible = u.armR.visible = third;
+  hands.visible = show && !third;
+  const back = third ? 0 : .3;
+  meBody.position.set(P.x - fx * back, P.moving ? Math.abs(Math.sin(P.bob)) * .03 : 0, P.z - fz * back);
   meBody.rotation.y = P.yaw + Math.PI;
   const k = Math.min(1, dt * 10), to = (o, ax, v) => { o.rotation[ax] += (v - o.rotation[ax]) * k; };
   const armScale = Math.min(1, .45 + camera.aspect * .4);          // slimmer arms on a narrow phone screen
@@ -656,6 +670,7 @@ const gardenPeople = () => [...seatedPeople, ...idlers, ...hora, ...wanderers.ma
 const keys = new Set();
 addEventListener("keydown", e => { keys.add(e.code); if (["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "Space"].includes(e.code)) e.preventDefault(); });
 addEventListener("keyup", e => keys.delete(e.code));
+addEventListener("keydown", e => { if (e.code === "KeyV" && state === "play") toggleView(); });
 const touch = matchMedia("(pointer: coarse)").matches;
 let dragging = false, lastX = 0, lastY = 0;
 const LOOK = 0.0035;
@@ -828,6 +843,7 @@ function applyLang() {
   document.documentElement.lang = lang; document.documentElement.dir = STR[lang].dir;
   document.title = T("title");
   document.querySelectorAll("[data-t]").forEach(el => el.textContent = T(el.dataset.t));
+  updateViewBtn();
   $("#ctrl").textContent = touch ? T("ctrlM") : T("ctrlD");
   $("#langs").innerHTML = LANGS.map(l => `<button data-l="${l}" class="${l === lang ? "on" : ""}">${NAMES[l]}</button>`).join("");
   $("#langs").querySelectorAll("button").forEach(b => b.onclick = () => { lang = b.dataset.l; store.set("lang", lang); applyLang(); });
@@ -847,6 +863,7 @@ document.querySelectorAll(".diff").forEach(b => b.onclick = () => { difficulty =
 $("#sound").onclick = () => { soundOn = !soundOn; store.set("wed_sound", soundOn ? "on" : "off"); applyLang(); };
 const toggleMusic = () => { musicOn = !musicOn; store.set("wed_music", musicOn ? "on" : "off"); ac(); if (musicOn && state !== "menu") startMusic(); else stopMusic(); applyLang(); };
 $("#music").onclick = toggleMusic; $("#musicHud").onclick = toggleMusic;
+$("#viewBtn").onclick = e => { e.stopPropagation(); toggleView(); };
 $("#startBtn").onclick = startGame;
 $("#againBtn").onclick = () => { $("#win").hidden = true; startGame(); };
 $("#menuBtn").onclick = () => { if (document.pointerLockElement) document.exitPointerLock(); resetCeremony(); state = "menu"; if (meBody) { meBody.visible = false; hands.visible = false; } $("#menu").hidden = false; $("#hud").hidden = true; };
@@ -1224,6 +1241,18 @@ function frame() {
   const bob = state === "play" ? Math.sin(P.bob) * .04 : 0;
   camera.position.set(P.x, 1.62 + bob, P.z);
   camera.rotation.set(P.pitch, P.yaw, 0, "YXZ");
+  if (view3 && (state === "play" || (state === "won" && cer.phase === "found"))) {
+    // over-the-shoulder: behind and a little above, pulled in if a wall or hedge is in the way
+    const fx = -Math.sin(P.yaw), fz = -Math.cos(P.yaw), want = camera.aspect < 1 ? 5 : 3.4;   // further back on a tall phone screen
+    let d = want;
+    // only walls, hedges and buildings stop the camera; it can look over tables, chairs and bushes
+    const wall = (x, z) => solids.some(([x0, z0, x1, z1]) => (x1 - x0) * (z1 - z0) > 9 && x > x0 - .2 && x < x1 + .2 && z > z0 - .2 && z < z1 + .2);
+    for (let t = .3; t <= want; t += .15) if (wall(P.x - fx * t, P.z - fz * t)) { d = Math.max(.2, t - .35); break; }
+    viewCam.dist += (d - viewCam.dist) * Math.min(1, dt * (d < viewCam.dist ? 14 : 4));
+    const D = viewCam.dist, up = (camera.aspect < 1 ? 2.45 : 2.15) - Math.sin(P.pitch) * D * .9;
+    camera.position.set(P.x - fx * D * Math.cos(P.pitch * .6), Math.max(.5, up + bob * .5), P.z - fz * D * Math.cos(P.pitch * .6));
+    camera.lookAt(P.x + fx * 2.5, 1.35 + Math.tan(P.pitch) * 2.5, P.z + fz * 2.5);
+  } else viewCam.dist = view3 ? 3.4 : viewCam.dist;
   if (ceremonyCam) { camera.position.copy(cam.p); camera.lookAt(cam.l); }
   if (state === "menu") {                                // slow orbit behind the menu
     const a = ts * .08;
