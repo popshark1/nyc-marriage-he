@@ -7,25 +7,25 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>מחבואים בחתונה</title>
 <meta name="description" content="Wedding Hide & Seek — a small blocky 3D mini-game: the bride and groom hide from each other among the wedding guests.">
-<link href="../fonts/fonts.css?v=202611281639" rel="stylesheet">
+<link href="../fonts/fonts.css?v=202611281648" rel="stylesheet">
 <style>
 :root{--ink:#14213d;--paper:#f7f3ea;--gold:#b8873b;--gold2:#e9d3a6;--line:#e4dccb}
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;overflow:hidden;background:#9fd3ff;font-family:Heebo,"Segoe UI",Arial,sans-serif;color:var(--ink);-webkit-user-select:none;user-select:none}
 #game{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
-.panel{position:fixed;inset:0;display:grid;place-items:center;padding:16px;background:rgba(20,33,61,.35);backdrop-filter:blur(2px);overflow:auto}
+.panel{position:fixed;inset:0;display:grid;place-items:center;padding:16px;overflow-x:hidden;background:rgba(20,33,61,.35);backdrop-filter:blur(2px);overflow:auto}
 .panel[hidden]{display:none}
-.card{background:var(--paper);border:3px solid var(--ink);border-radius:6px;box-shadow:6px 6px 0 rgba(20,33,61,.55);max-width:560px;width:100%;padding:22px;image-rendering:pixelated}
+.card{background:var(--paper);border:3px solid var(--ink);border-radius:6px;box-shadow:6px 6px 0 rgba(20,33,61,.55);max-width:560px;width:100%;min-width:0;padding:22px;image-rendering:pixelated}
 h1{font-family:"Frank Ruhl Libre",serif;font-weight:900;font-size:clamp(28px,6vw,40px);margin:0 0 6px;line-height:1.05}
 .sub{margin:0 0 16px;color:#4b4a45;font-size:15px}
 .lbl{font-size:13px;color:#6c6a63;margin:14px 0 6px;font-weight:500}
-.picks{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
-.pick{font:inherit;font-weight:700;font-size:17px;border:3px solid var(--line);background:#fff;border-radius:6px;padding:10px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:6px;color:var(--ink)}
-.pick canvas{width:84px;height:108px;image-rendering:pixelated}
+.picks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.pick{font:inherit;font-weight:700;font-size:17px;border:3px solid var(--line);background:#fff;border-radius:6px;padding:10px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:6px;color:var(--ink);min-width:0}
+.pick canvas{width:100%;max-width:84px;height:auto;aspect-ratio:84/108;image-rendering:pixelated}
 .pick.on{border-color:var(--ink);background:#fff8e6;box-shadow:3px 3px 0 var(--gold)}
 #story{min-height:22px;font-size:14px;margin:10px 0 0;color:var(--ink)}
-.diffs{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.diff{font:inherit;border:2px solid var(--line);background:#fff;border-radius:6px;padding:8px 10px;cursor:pointer;text-align:start;color:var(--ink)}
+.diffs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.diff{font:inherit;min-width:0;border:2px solid var(--line);background:#fff;border-radius:6px;padding:8px 10px;cursor:pointer;text-align:start;color:var(--ink)}
 .diff b{display:block;font-size:15px}.diff span{font-size:12px;color:#6c6a63}
 .diff.on{border-color:var(--ink);background:#eef3fb}
 .row{display:flex;gap:10px;align-items:center;justify-content:space-between;margin-top:16px;flex-wrap:wrap}
@@ -40,7 +40,7 @@ a.back{color:var(--ink);font-size:14px}
 #sound.off,#music.off,#musicHud.off{text-decoration:line-through;opacity:.6}
 /* HUD */
 #hud[hidden]{display:none}
-.hudbar{position:fixed;top:10px;inset-inline:10px;display:flex;justify-content:space-between;align-items:center;gap:8px;pointer-events:none}
+.hudbar{position:fixed;top:10px;inset-inline:10px;display:flex;justify-content:space-between;align-items:flex-start;gap:8px;pointer-events:none;flex-wrap:wrap}
 .chip{pointer-events:auto;background:rgba(20,33,61,.82);color:#fff;border-radius:6px;padding:6px 12px;font-weight:700;font-variant-numeric:tabular-nums;border:2px solid rgba(255,255,255,.25)}
 #menuBtn{font:inherit;cursor:pointer}
 #heat{min-width:160px}
@@ -71,6 +71,22 @@ a.back{color:var(--ink);font-size:14px}
 #cap{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);text-align:center;color:#f7f3ea;text-shadow:0 2px 8px rgba(0,0,0,.8);z-index:5;pointer-events:none;width:min(92vw,720px)}
 #capT{font-family:"Frank Ruhl Libre",serif;font-weight:700;font-size:clamp(18px,3.2vw,26px)}
 #capS{font-size:13px;opacity:.75;margin-top:4px}
+/* phones: everything fits the width, nothing spills off the side */
+@media (max-width:520px){
+  .panel{padding:10px;place-items:start center}
+  .card{padding:14px;box-shadow:4px 4px 0 rgba(20,33,61,.55)}
+  .sub{font-size:14px}
+  .picks{gap:6px}
+  .pick{padding:6px 4px;font-size:15px;gap:4px}
+  .diffs{gap:6px}
+  .diff{padding:7px 8px}.diff b{font-size:14px}.diff span{font-size:11.5px}
+  .btn{font-size:16px;padding:9px 18px}
+  .hudbar{top:6px;inset-inline:6px;gap:5px}
+  .chip{padding:4px 8px;font-size:13px}
+  #heat{min-width:110px}
+  #msg{top:118px;font-size:14px;max-width:94vw}
+}
+@media (max-width:360px){ .pick{font-size:13px} #heat{min-width:90px} }
 </style>
 </head>
 <body>
@@ -132,6 +148,6 @@ a.back{color:var(--ink);font-size:14px}
 </div>
 
 <noscript>JavaScript / WebGL required.</noscript>
-<script type="module" src="wedding.js?v=202611281639"></script>
+<script type="module" src="wedding.js?v=202611281648"></script>
 </body>
 </html>

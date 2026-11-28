@@ -1,8 +1,8 @@
 // Wedding hide-and-seek — a small blocky (voxel-style) 3D game.
 // All textures are generated in code; no external assets.
-import * as THREE from "./lib/three.module.min.js?v=202611281639";
-import { buildCity } from "./city.js?v=202611281639";
-import { TUNES, nf, wavBlob, LOOP_SECONDS } from "./klezmer.js?v=202611281639";
+import * as THREE from "./lib/three.module.min.js?v=202611281648";
+import { buildCity } from "./city.js?v=202611281648";
+import { TUNES, nf, wavBlob, LOOP_SECONDS } from "./klezmer.js?v=202611281648";
 
 // ------------------------------------------------------------------ i18n
 const STR = {
